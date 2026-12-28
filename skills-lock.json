@@ -49,6 +49,13 @@
       "source": "wshobson/agents",
       "sourceType": "github"
     },
+    "no-ai-design-slop": {
+      "commit": "e822e1e038c94172ed35ecf986c81249795bb7a8",
+      "computedHash": "9c83a9f3855b69dab04224cec2bfc821107d3f0d1da2f5584bdfc550807446b3",
+      "skillPath": "agent-skills/ui/no-ai-design-slop/SKILL.md",
+      "source": "MengTo/Skills",
+      "sourceType": "github"
+    },
     "nodejs-backend-patterns": {
       "commit": "6bd882757248cbe78282d8625b61fec169bf3045",
       "computedHash": "e1018eab8152033903575c1235a64b440c9ab9fac5176baebab2aab0e453adfa",
