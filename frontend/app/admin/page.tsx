@@ -27,34 +27,16 @@ type AdminView = "pending" | "characters" | "questions";
 
 const EMPTY_STATS: AdminStats = { characters: 0, questions: 0, pending: 0 };
 
-function statCardStyle(active: boolean): React.CSSProperties {
-  return {
-    display: "block",
-    width: "100%",
-    textAlign: "left",
-    padding: 20,
-    borderRadius: 16,
-    border: active ? "2px solid var(--primary)" : "1px solid var(--border)",
-    background: active
-      ? "color-mix(in srgb, var(--primary) 10%, var(--surface))"
-      : "var(--surface)",
-    color: "var(--text)",
-    cursor: "pointer",
-    transition: "border-color 200ms ease-out, background-color 200ms ease-out",
-  };
-}
-
 function Thumbnail({ src, alt }: { src?: string; alt: string }) {
   const [failed, setFailed] = useState(false);
   const show = Boolean(src) && !failed;
   return (
     <div
+      className="glass-avatar"
       style={{
         width: 44,
         height: 44,
         borderRadius: 10,
-        border: "1px solid var(--border)",
-        background: "var(--surface-2)",
         overflow: "hidden",
         display: "flex",
         alignItems: "center",
@@ -496,7 +478,7 @@ export default function AdminDashboardPage() {
             type="button"
             role="tab"
             aria-selected={view === "characters"}
-            style={statCardStyle(view === "characters")}
+            className="stat-card"
             onClick={() => switchView("characters")}
           >
             <span className="caption-text muted">Characters</span>
@@ -508,7 +490,7 @@ export default function AdminDashboardPage() {
             type="button"
             role="tab"
             aria-selected={view === "questions"}
-            style={statCardStyle(view === "questions")}
+            className="stat-card"
             onClick={() => switchView("questions")}
           >
             <span className="caption-text muted">Questions</span>
@@ -520,7 +502,7 @@ export default function AdminDashboardPage() {
             type="button"
             role="tab"
             aria-selected={view === "pending"}
-            style={statCardStyle(view === "pending")}
+            className="stat-card"
             onClick={() => switchView("pending")}
           >
             <span className="caption-text muted">Pending reviews</span>
@@ -531,7 +513,7 @@ export default function AdminDashboardPage() {
         </div>
 
         {view === "pending" && (
-          <section className="surface-card" style={{ padding: 24 }} aria-label="Pending submissions">
+          <section className="surface-card glass-strong" style={{ padding: 24 }} aria-label="Pending submissions">
             <h2 className="question-text" style={{ margin: "0 0 16px", fontSize: "1.25rem", lineHeight: "1.75rem" }}>
               Pending submissions
             </h2>
@@ -547,7 +529,7 @@ export default function AdminDashboardPage() {
         )}
 
         {view === "characters" && (
-          <section className="surface-card" style={{ padding: 24 }} aria-label="Characters">
+          <section className="surface-card glass-strong" style={{ padding: 24 }} aria-label="Characters">
             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16, flexWrap: "wrap", marginBottom: 20 }}>
               <h2 className="question-text" style={{ margin: 0, fontSize: "1.25rem", lineHeight: "1.75rem" }}>
                 Characters
@@ -558,7 +540,7 @@ export default function AdminDashboardPage() {
             </div>
 
             {charFormOpen && (
-              <form onSubmit={handleCharacterSubmit} noValidate style={{ display: "grid", gap: 16, padding: 20, borderRadius: 12, border: "1px solid var(--border)", background: "var(--surface-2)", marginBottom: 20 }}>
+              <form onSubmit={handleCharacterSubmit} noValidate className="glass-plate" style={{ display: "grid", gap: 16, padding: 20, marginBottom: 20 }}>
                 <div>
                   <label className="field-label" htmlFor="character-form-name">Name</label>
                   <input
@@ -633,7 +615,7 @@ export default function AdminDashboardPage() {
         )}
 
         {view === "questions" && (
-          <section className="surface-card" style={{ padding: 24 }} aria-label="Questions">
+          <section className="surface-card glass-strong" style={{ padding: 24 }} aria-label="Questions">
             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16, flexWrap: "wrap", marginBottom: 20 }}>
               <h2 className="question-text" style={{ margin: 0, fontSize: "1.25rem", lineHeight: "1.75rem" }}>
                 Questions
@@ -644,7 +626,7 @@ export default function AdminDashboardPage() {
             </div>
 
             {questionFormOpen && (
-              <form onSubmit={handleQuestionSubmit} noValidate style={{ display: "grid", gap: 16, padding: 20, borderRadius: 12, border: "1px solid var(--border)", background: "var(--surface-2)", marginBottom: 20 }}>
+              <form onSubmit={handleQuestionSubmit} noValidate className="glass-plate" style={{ display: "grid", gap: 16, padding: 20, marginBottom: 20 }}>
                 <div>
                   <label className="field-label" htmlFor="question-form-text">Question text</label>
                   <input

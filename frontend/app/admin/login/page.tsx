@@ -45,7 +45,7 @@ export default function AdminLoginPage() {
     <div className="page-shell">
       <Navbar />
       <main className="content-wrap" style={{ paddingTop: 48, paddingBottom: 48, flex: 1 }}>
-        <section className="surface-card" style={{ padding: 32, maxWidth: 440, marginInline: "auto" }}>
+        <section className="surface-card glass-strong" style={{ padding: 32, maxWidth: 440, marginInline: "auto" }}>
           <h1 className="h1-title" style={{ margin: "0 0 8px" }}>
             Admin login
           </h1>
