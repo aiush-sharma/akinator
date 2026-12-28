@@ -49,6 +49,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
       <body className="min-h-full">
+        <div className="ambient-backdrop" aria-hidden="true" />
         <ToastProvider>
           <GameProvider>{children}</GameProvider>
         </ToastProvider>
