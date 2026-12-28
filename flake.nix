@@ -10,7 +10,7 @@
       pkgs = import nixpkgs {
         inherit system;
         # Allow only MongoDB (SSPL-1.0) without requiring global unfree config.
-        config.allowUnfreePredicate = pkg: builtins.elem (nixpkgs.lib.getName pkg) [ "mongodb" ];
+        # config.allowUnfreePredicate = pkg: builtins.elem (nixpkgs.lib.getName pkg) [ "mongodb" ];
       };
     in
     {
@@ -23,13 +23,13 @@
           pkgs.eslint
           pkgs.prettier
           pkgs.typescript-language-server
-          # Native build toolchain for bcrypt (node-gyp)
-          pkgs.python3
-          pkgs.gnumake
-          pkgs.gcc
-          # Local MongoDB server and interactive shell
-          pkgs.mongodb
-          pkgs.mongosh
+          # # Native build toolchain for bcrypt (node-gyp)
+          # pkgs.python3
+          # pkgs.gnumake
+          # pkgs.gcc
+          # # Local MongoDB server and interactive shell
+          # pkgs.mongodb
+          # pkgs.mongosh
         ];
       };
     };
