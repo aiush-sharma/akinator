@@ -1,68 +1,141 @@
-import Image from "next/image";
+"use client";
 
-export default function Home() {
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { Navbar } from "@/components/Navbar";
+import { Mascot } from "@/components/Mascot";
+import { Button } from "@/components/Button";
+import { useToast } from "@/components/Toast";
+import { createGame } from "@/lib/api/games";
+import { getApiErrorMessage } from "@/lib/api/client";
+import { createEmptySession, useGame } from "@/context/GameContext";
+
+const STEPS = [
+  {
+    number: "1",
+    title: "Think",
+    description: "Pick a character and keep it secret.",
+  },
+  {
+    number: "2",
+    title: "Answer",
+    description: "Reply to up to 20 questions.",
+  },
+  {
+    number: "3",
+    title: "Reveal",
+    description: "See the guess, or teach the game.",
+  },
+] as const;
+
+export default function HomePage() {
+  const router = useRouter();
+  const { showToast } = useToast();
+  const { setSession } = useGame();
+  const [starting, setStarting] = useState(false);
+  const [startError, setStartError] = useState<string | null>(null);
+
+  async function handleStart() {
+    setStarting(true);
+    setStartError(null);
+    try {
+      const game = await createGame();
+      const session = createEmptySession({
+        sessionId: game.sessionId,
+        question: game.question ?? null,
+        guess: game.guess ?? null,
+        questionCount: game.questionCount,
+      });
+      setSession(session);
+      router.push(game.guess ? "/guess" : "/play");
+    } catch (error) {
+      const message = getApiErrorMessage(error, "Could not start a new game. Please try again.");
+      setStartError(message);
+      showToast({ type: "error", message });
+    } finally {
+      setStarting(false);
+    }
+  }
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+    <div className="page-shell">
+      <Navbar />
+      <main className="content-wrap" style={{ paddingTop: 24, paddingBottom: 48, flex: 1 }}>
+        <section style={{ textAlign: "center", paddingTop: 16, paddingBottom: 8 }}>
+          <Mascot mood="idle" />
+          <p
+            className="caption-text"
+            style={{
+              margin: "20px 0 0",
+              color: "var(--accent)",
+              letterSpacing: "0.08em",
+              textTransform: "uppercase" as const,
+              fontWeight: 500,
+            }}
+          >
+            A character-guessing game
           </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+          <h1 className="display-title" style={{ margin: "16px 0 0", textWrap: "balance" as const }}>
+            Think of a character. I’ll read your mind.
+          </h1>
+          <p
+            className="body-text muted"
+            style={{ margin: "16px auto 0", maxWidth: 420, textWrap: "pretty" as const }}
           >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+            Answer a few simple questions and watch MindSpark guess.
+          </p>
+
+          <div style={{ marginTop: 32, display: "flex", justifyContent: "center" }}>
+            <Button variant="primary" onClick={handleStart} loading={starting}>
+              Start game
+            </Button>
+          </div>
+
+          {startError && (
+            <div
+              className="error-banner"
+              role="alert"
+              style={{ marginTop: 20, textAlign: "left", display: "flex", gap: 12, alignItems: "flex-start", justifyContent: "space-between", flexWrap: "wrap" }}
+            >
+              <p style={{ margin: 0, flex: 1, minWidth: 180 }}>{startError}</p>
+              <Button variant="outline" size="sm" onClick={handleStart} disabled={starting}>
+                Retry
+              </Button>
+            </div>
+          )}
+        </section>
+
+        <section aria-label="How it works" style={{ marginTop: 40 }}>
+          <div
+            style={{
+              display: "grid",
+              gap: 16,
+              gridTemplateColumns: "repeat(auto-fit, minmax(140px, 1fr))",
+            }}
           >
-            Documentation
-          </a>
-        </div>
+            {STEPS.map((step) => (
+              <div
+                key={step.number}
+                className="surface-card"
+                style={{ padding: 20, boxShadow: "none" }}
+              >
+                <p
+                  className="caption-text"
+                  style={{
+                    margin: 0,
+                    color: "var(--accent)",
+                    fontWeight: 500,
+                  }}
+                >
+                  {step.number}. {step.title}
+                </p>
+                <p className="body-text muted" style={{ margin: "8px 0 0" }}>
+                  {step.description}
+                </p>
+              </div>
+            ))}
+          </div>
+        </section>
       </main>
     </div>
   );
