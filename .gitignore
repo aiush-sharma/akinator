@@ -1,1 +1,23 @@
 .direnv/
+.skills/
+
+# skills:start
+/.agents/skills/accessibility
+/.agents/skills/find-skills
+/.agents/skills/frontend-design
+/.agents/skills/git-commit
+/.agents/skills/nextjs-app-router-patterns
+/.agents/skills/nodejs-backend-patterns
+/.agents/skills/tailwind-design-system
+/.agents/skills/vercel-react-best-practices
+/.agents/skills/web-design-guidelines
+/.claude/skills/accessibility
+/.claude/skills/find-skills
+/.claude/skills/frontend-design
+/.claude/skills/git-commit
+/.claude/skills/nextjs-app-router-patterns
+/.claude/skills/nodejs-backend-patterns
+/.claude/skills/tailwind-design-system
+/.claude/skills/vercel-react-best-practices
+/.claude/skills/web-design-guidelines
+# skills:end
