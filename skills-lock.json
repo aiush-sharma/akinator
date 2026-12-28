@@ -21,11 +21,25 @@
       "source": "anthropics/skills",
       "sourceType": "github"
     },
+    "frontend-visual-glassmorphism-backdrop": {
+      "commit": "de9f3e591de5d6441e4418e194bc3df7d9162268",
+      "computedHash": "c638da2c34d8e55a268fef7874f137f4ff4e5e6c0f060a21801296f3d5376dab",
+      "skillPath": "skills/source/frontend-visual/frontend-visual-glassmorphism-backdrop/SKILL.md",
+      "source": "FreekHeijting/Frontend-Design-Claude-Skill-Package",
+      "sourceType": "github"
+    },
     "git-commit": {
       "commit": "72b50b3a8e3730d0d4f715cb8202740894414f74",
       "computedHash": "90716f49501831c6c0679509b295495021eae83923d6a39035ce7c2d9cd2e8f2",
       "skillPath": "skills/git-commit/SKILL.md",
       "source": "github/awesome-copilot",
+      "sourceType": "github"
+    },
+    "glassmorphism": {
+      "commit": "06478bc1c7648ac01623c728705047a73f412d0e",
+      "computedHash": "f3fbacbc9f0951a320a12dd49f597fe585af834e7f2a67aefb5336fb6430744b",
+      "skillPath": "skills/mine/glassmorphism/SKILL.md",
+      "source": "pedronauck/skills",
       "sourceType": "github"
     },
     "nextjs-app-router-patterns": {

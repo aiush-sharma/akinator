@@ -5,7 +5,9 @@
 /.agents/skills/accessibility
 /.agents/skills/find-skills
 /.agents/skills/frontend-design
+/.agents/skills/frontend-visual-glassmorphism-backdrop
 /.agents/skills/git-commit
+/.agents/skills/glassmorphism
 /.agents/skills/nextjs-app-router-patterns
 /.agents/skills/nodejs-backend-patterns
 /.agents/skills/tailwind-design-system
@@ -14,7 +16,9 @@
 /.claude/skills/accessibility
 /.claude/skills/find-skills
 /.claude/skills/frontend-design
+/.claude/skills/frontend-visual-glassmorphism-backdrop
 /.claude/skills/git-commit
+/.claude/skills/glassmorphism
 /.claude/skills/nextjs-app-router-patterns
 /.claude/skills/nodejs-backend-patterns
 /.claude/skills/tailwind-design-system
