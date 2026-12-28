@@ -34,7 +34,7 @@ export default function HowToPlayPage() {
 
         <div style={{ display: "grid", gap: 16, marginTop: 32 }}>
           {STEPS.map((step) => (
-            <section key={step.title} className="surface-card" style={{ padding: 24, boxShadow: "none" }}>
+            <section key={step.title} className="surface-card" style={{ padding: 24 }}>
               <h2 className="question-text" style={{ margin: 0, fontSize: "1.25rem", lineHeight: "1.75rem" }}>
                 {step.title}
               </h2>

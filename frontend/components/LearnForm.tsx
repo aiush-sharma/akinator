@@ -123,20 +123,9 @@ export function LearnForm({ onSubmit, onSkip, submitting = false }: LearnFormPro
         </legend>
         <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
           <label
-            style={{
-              display: "inline-flex",
-              alignItems: "center",
-              gap: 10,
-              minHeight: 48,
-              padding: "10px 16px",
-              borderRadius: 9999,
-              border: "1px solid var(--border)",
-              background:
-                answer === "yes"
-                  ? "color-mix(in srgb, var(--primary) 14%, var(--surface))"
-                  : "var(--surface)",
-              cursor: submitting ? "not-allowed" : "pointer",
-            }}
+            className="glass-choice"
+            data-selected={answer === "yes"}
+            style={{ cursor: submitting ? "not-allowed" : "pointer" }}
           >
             <input
               type="radio"
@@ -153,20 +142,9 @@ export function LearnForm({ onSubmit, onSkip, submitting = false }: LearnFormPro
             <span>Yes</span>
           </label>
           <label
-            style={{
-              display: "inline-flex",
-              alignItems: "center",
-              gap: 10,
-              minHeight: 48,
-              padding: "10px 16px",
-              borderRadius: 9999,
-              border: "1px solid var(--border)",
-              background:
-                answer === "no"
-                  ? "color-mix(in srgb, var(--primary) 14%, var(--surface))"
-                  : "var(--surface)",
-              cursor: submitting ? "not-allowed" : "pointer",
-            }}
+            className="glass-choice"
+            data-selected={answer === "no"}
+            style={{ cursor: submitting ? "not-allowed" : "pointer" }}
           >
             <input
               type="radio"

@@ -117,7 +117,7 @@ export default function HomePage() {
               <div
                 key={step.number}
                 className="surface-card"
-                style={{ padding: 20, boxShadow: "none" }}
+                style={{ padding: 20 }}
               >
                 <p
                   className="caption-text"

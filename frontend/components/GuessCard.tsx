@@ -22,7 +22,7 @@ export function GuessCard({
   const showImage = Boolean(image) && !imageFailed;
 
   return (
-    <section className="surface-card" style={{ padding: 24 }}>
+    <section className="surface-card glass-strong" style={{ padding: 24 }}>
       <p className="caption-text muted" style={{ margin: "0 0 8px" }}>
         My best guess
       </p>
@@ -31,15 +31,13 @@ export function GuessCard({
       </h1>
 
       <div
+        className="glass-avatar"
         style={{
           width: "100%",
           maxWidth: 320,
           margin: "0 auto 24px",
           aspectRatio: "4 / 5",
           borderRadius: 16,
-          border: "1px solid var(--border)",
-          background:
-            "linear-gradient(180deg, color-mix(in srgb, var(--primary) 10%, var(--surface-2)), var(--surface-2))",
           overflow: "hidden",
           display: "flex",
           alignItems: "center",
