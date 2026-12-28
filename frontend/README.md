@@ -41,6 +41,33 @@ API layer:
 - `lib/api/admin.ts` — typed admin functions matching the implemented Express routes.
 - `lib/api/games.ts` — typed functions plus a defensive normalizer for the game routes specified in the architecture PDF.
 
+## Test with the mock server (no MongoDB/backend needed)
+
+A zero-dependency fake API lives at `scripts/mock-server.mjs` (repo root). It seeds 26 questions, 26 characters, and 6 pending submissions in memory and implements both `/api/games*` and `/api/admin/*`.
+
+Run two terminals from the repo root:
+
+```bash
+# Terminal 1 — mock API on port 8000 (default BACKEND_URL, no .env.local needed)
+node scripts/mock-server.mjs
+# If node is not on PATH: nix develop --command node scripts/mock-server.mjs
+
+# Terminal 2 — frontend
+cd frontend
+pnpm dev
+```
+
+Then open [http://localhost:3000](http://localhost:3000).
+
+What you can exercise end to end:
+
+- **Full game loop**: Start game → answer 4 questions (default `MOCK_QUESTIONS_BEFORE_GUESS=4`) → get a guess → reject twice (first rejection resumes `/play` with a fresh question and a different guess on the next answer; second opens `/learn`) → Submit a new character → it appears in `/admin` Pending submissions → Approve adds it to Characters, creates its distinguishing question, and updates stats. Confirm a guess to reach `/result`; Undo and Restart work too.
+- **Admin dashboard**: `/admin/login` accepts **any non-empty email and password** (e.g. `admin@example.com` / `password123`). Stats tabs, submission approve/reject, and characters/questions CRUD with 20-per-page pagination all work.
+- **Error & loading states**: password `wrong` returns `401 { "error": "Wrong email or password" }`; a token starting with `expired` triggers auto-logout; `MOCK_DELAY_MS` (default `180`) makes spinners and disabled states visible (`MOCK_DELAY_MS=0` for instant responses).
+- Other optional env vars: `MOCK_PORT` (default `8000`) and `MOCK_QUESTIONS_BEFORE_GUESS` (default `4`). If you change `MOCK_PORT`, set `BACKEND_URL` in `frontend/.env.local` to match.
+
+Mock data lives **only in memory and resets every time the script restarts**. The real `backend/` and MongoDB are not used.
+
 ## Admin usage
 
 Go to `/admin/login`, sign in with an admin account created on the backend. The returned JWT is stored in `localStorage` under `mindspark_admin_token` and sent as `Authorization: Bearer <token>`; tokens expire after 2 hours. Any `401`/`403` clears the token and redirects to `/admin/login`.
