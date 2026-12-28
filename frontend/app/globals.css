@@ -258,8 +258,20 @@ svg {
 }
 
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .surface-card {
-    background: color-mix(in srgb, var(--glass-solid) 96%, transparent);
+  .surface-card,
+  .input-field,
+  .glass-plate,
+  .nav-link[aria-current="page"],
+  .progress-track,
+  .answer-option,
+  .answer-key,
+  .glass-avatar,
+  .glass-choice,
+  .badge,
+  .error-banner,
+  .data-table th {
+    background-color: var(--glass-solid);
+    background-image: none;
   }
 }
 
@@ -296,7 +308,10 @@ svg {
 .nav-link:focus-visible,
 .theme-toggle:focus-visible,
 .icon-btn:focus-visible,
-.answer-option:focus-visible {
+.answer-option:focus-visible,
+.stat-card:focus-visible,
+.glass-choice:focus-within,
+.toast-dismiss:focus-visible {
   outline: 3px solid var(--ring);
   outline-offset: 3px;
 }
