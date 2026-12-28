@@ -23,6 +23,8 @@
           pkgs.eslint
           pkgs.prettier
           pkgs.typescript-language-server
+          # Skills CLI for managing project-level agent skills
+          pkgs.skills
           # # Native build toolchain for bcrypt (node-gyp)
           # pkgs.python3
           # pkgs.gnumake
