@@ -97,7 +97,7 @@ export function Navbar({
               title={nextTheme === "light" ? "Light theme" : "Dark theme"}
             >
               {nextTheme === "light" ? <SunIcon /> : <MoonIcon />}
-              <span>{nextTheme === "light" ? "Light theme" : "Dark theme"}</span>
+              <span className="theme-toggle-label">{nextTheme === "light" ? "Light theme" : "Dark theme"}</span>
             </button>
           </div>
         </div>

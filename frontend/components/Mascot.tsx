@@ -114,12 +114,12 @@ export function Mascot({ mood = "idle", className = "", size }: MascotProps) {
         </defs>
 
         {/* outer glow */}
-        <g className="mascot-spark">
+        <g>
           <ellipse cx="100" cy="108" rx="58" ry="62" fill="var(--primary)" opacity="0.18" />
         </g>
 
         {/* spark accents */}
-        <g className="mascot-spark" filter="url(#soft-glow)">
+        <g filter="url(#soft-glow)">
           <path d="M100 18 L106 36 L124 40 L108 52 L112 70 L100 58 L88 70 L92 52 L76 40 L94 36 Z" fill="var(--accent)" opacity="0.95" />
           <circle cx="42" cy="72" r="4" fill="var(--accent)" opacity="0.9" />
           <circle cx="160" cy="78" r="3" fill="var(--accent)" opacity="0.85" />
@@ -127,7 +127,7 @@ export function Mascot({ mood = "idle", className = "", size }: MascotProps) {
         </g>
 
         {/* body */}
-        <g className={isThinking ? "mascot-thinking" : "mascot-float"}>
+        <g className={isThinking ? "mascot-thinking" : undefined}>
           <path
             d="M100 42 C136 42 164 70 164 104 C164 138 140 162 110 168 C106 178 96 184 84 182 C90 176 92 170 92 164 C62 158 36 136 36 104 C36 70 64 42 100 42 Z"
             fill="url(#spark-glow)"
