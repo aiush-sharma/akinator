@@ -845,6 +845,46 @@ button.badge:disabled {
   color: #7a4a00;
 }
 
+/* Numbered step lists — sequence from typography and order, not repeated cards */
+.step-list {
+  list-style: none;
+  counter-reset: step;
+  display: grid;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+}
+.step-list li {
+  counter-increment: step;
+  position: relative;
+  padding-left: 32px;
+}
+.step-list li::before {
+  content: counter(step) ".";
+  position: absolute;
+  left: 0;
+  top: 0;
+  color: var(--accent);
+  font-family: var(--font-display), ui-sans-serif, system-ui, sans-serif;
+  font-weight: 600;
+  font-size: 1.125rem;
+  line-height: 1.75rem;
+}
+.step-list li + li {
+  border-top: 1px solid var(--glass-border);
+  padding-top: 16px;
+}
+.step-title {
+  margin: 0;
+  font-family: var(--font-display), ui-sans-serif, system-ui, sans-serif;
+  font-weight: 600;
+  font-size: 1.125rem;
+  line-height: 1.75rem;
+}
+.step-body {
+  margin: 6px 0 0;
+}
+
 /* Utility */
 .sr-only {
   position: absolute !important;

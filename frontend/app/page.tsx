@@ -12,17 +12,14 @@ import { createEmptySession, useGame } from "@/context/GameContext";
 
 const STEPS = [
   {
-    number: "1",
     title: "Think",
     description: "Pick a character and keep it secret.",
   },
   {
-    number: "2",
     title: "Answer",
     description: "Reply to up to 20 questions.",
   },
   {
-    number: "3",
     title: "Reveal",
     description: "See the guess, or teach the game.",
   },
@@ -94,34 +91,15 @@ export default function HomePage() {
         </section>
 
         <section aria-label="How it works" style={{ marginTop: 40 }}>
-          <div
-            style={{
-              display: "grid",
-              gap: 16,
-              gridTemplateColumns: "repeat(auto-fit, minmax(140px, 1fr))",
-            }}
-          >
-            {STEPS.map((step) => (
-              <div
-                key={step.number}
-                className="surface-card"
-                style={{ padding: 20 }}
-              >
-                <p
-                  className="caption-text"
-                  style={{
-                    margin: 0,
-                    color: "var(--accent)",
-                    fontWeight: 500,
-                  }}
-                >
-                  {step.number}. {step.title}
-                </p>
-                <p className="body-text muted" style={{ margin: "8px 0 0" }}>
-                  {step.description}
-                </p>
-              </div>
-            ))}
+          <div className="surface-card" style={{ padding: 24 }}>
+            <ol className="step-list">
+              {STEPS.map((step) => (
+                <li key={step.title}>
+                  <h2 className="step-title">{step.title}</h2>
+                  <p className="body-text muted step-body">{step.description}</p>
+                </li>
+              ))}
+            </ol>
           </div>
         </section>
       </main>
