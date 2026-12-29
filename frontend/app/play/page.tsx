@@ -207,7 +207,6 @@ export default function PlayPage() {
             <div style={{ display: "grid", gap: 24 }}>
               <QuestionCard
                 id={session.currentQuestion.id || questionNumber}
-                number={questionNumber}
                 text={session.currentQuestion.text}
               />
               <AnswerGroup onAnswer={(value) => void handleAnswer(value)} disabled={busy} />

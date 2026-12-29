@@ -28,7 +28,7 @@ export default function HowToPlayPage() {
             How to play
           </h1>
           <p className="body-text muted" style={{ margin: "12px auto 0", maxWidth: 420 }}>
-            Three simple steps, one surprisingly good guess.
+            Pick a character, answer up to 20 questions, then confirm the guess or teach MindSpark.
           </p>
         </section>
 

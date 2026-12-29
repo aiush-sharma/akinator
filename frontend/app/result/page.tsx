@@ -40,7 +40,9 @@ export default function ResultPage() {
   }
 
   async function handleShare() {
-    const text = `MindSpark guessed ${characterName} in ${questionsCount} questions!`;
+    const text = questionsCount > 0
+      ? `MindSpark guessed ${characterName} in ${questionsCount} questions!`
+      : `MindSpark guessed ${characterName}!`;
     try {
       if (typeof navigator !== "undefined" && navigator.share) {
         await navigator.share({ title: "MindSpark", text });

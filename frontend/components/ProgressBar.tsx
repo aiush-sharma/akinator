@@ -24,9 +24,6 @@ export function ProgressBar({ current, max, label }: ProgressBarProps) {
         <p className="caption-text muted" aria-hidden="true">
           {text}
         </p>
-        <p className="caption-text muted" aria-hidden="true">
-          {percent}%
-        </p>
       </div>
       <div
         className="progress-track"

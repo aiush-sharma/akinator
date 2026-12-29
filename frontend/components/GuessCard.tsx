@@ -23,9 +23,6 @@ export function GuessCard({
 
   return (
     <section className="surface-card glass-strong" style={{ padding: 24 }}>
-      <p className="caption-text muted" style={{ margin: "0 0 8px" }}>
-        My best guess
-      </p>
       <h1 className="h1-title" style={{ margin: "0 0 24px", textWrap: "balance" as const }}>
         I think it is…
       </h1>
@@ -66,9 +63,6 @@ export function GuessCard({
               <circle cx="48" cy="38" r="16" stroke="currentColor" strokeWidth="2.2" />
               <path d="M20 82c4-14 16-22 28-22s24 8 28 22" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
             </svg>
-            <p className="caption-text" style={{ margin: 0 }}>
-              Character image
-            </p>
           </div>
         )}
       </div>
