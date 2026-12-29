@@ -351,11 +351,6 @@ export default function AdminDashboardPage() {
       render: (row) => <span className="muted">{row.question || "—"}</span>,
     },
     {
-      key: "status",
-      header: "Status",
-      render: () => <span className="badge badge-pending">Pending</span>,
-    },
-    {
       key: "action",
       header: "Action",
       render: (row) => {
@@ -464,20 +459,13 @@ export default function AdminDashboardPage() {
           Admin dashboard
         </h1>
 
-        <div
-          style={{
-            display: "grid",
-            gap: 16,
-            gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))",
-            marginBottom: 32,
-          }}
-          role="tablist"
-          aria-label="Admin sections"
-        >
+        <div className="admin-stat-grid" role="tablist" aria-label="Admin sections">
           <button
             type="button"
+            id="tab-characters"
             role="tab"
             aria-selected={view === "characters"}
+            aria-controls="panel-characters"
             className="stat-card"
             onClick={() => switchView("characters")}
           >
@@ -488,8 +476,10 @@ export default function AdminDashboardPage() {
           </button>
           <button
             type="button"
+            id="tab-questions"
             role="tab"
             aria-selected={view === "questions"}
+            aria-controls="panel-questions"
             className="stat-card"
             onClick={() => switchView("questions")}
           >
@@ -500,8 +490,10 @@ export default function AdminDashboardPage() {
           </button>
           <button
             type="button"
+            id="tab-pending"
             role="tab"
             aria-selected={view === "pending"}
+            aria-controls="panel-pending"
             className="stat-card"
             onClick={() => switchView("pending")}
           >
@@ -513,7 +505,13 @@ export default function AdminDashboardPage() {
         </div>
 
         {view === "pending" && (
-          <section className="surface-card glass-strong" style={{ padding: 24 }} aria-label="Pending submissions">
+          <section
+            id="panel-pending"
+            role="tabpanel"
+            aria-labelledby="tab-pending"
+            className="surface-card glass-strong"
+            style={{ padding: 24 }}
+          >
             <h2 className="question-text" style={{ margin: "0 0 16px", fontSize: "1.25rem", lineHeight: "1.75rem" }}>
               Pending submissions
             </h2>
@@ -529,7 +527,13 @@ export default function AdminDashboardPage() {
         )}
 
         {view === "characters" && (
-          <section className="surface-card glass-strong" style={{ padding: 24 }} aria-label="Characters">
+          <section
+            id="panel-characters"
+            role="tabpanel"
+            aria-labelledby="tab-characters"
+            className="surface-card glass-strong"
+            style={{ padding: 24 }}
+          >
             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16, flexWrap: "wrap", marginBottom: 20 }}>
               <h2 className="question-text" style={{ margin: 0, fontSize: "1.25rem", lineHeight: "1.75rem" }}>
                 Characters
@@ -615,7 +619,13 @@ export default function AdminDashboardPage() {
         )}
 
         {view === "questions" && (
-          <section className="surface-card glass-strong" style={{ padding: 24 }} aria-label="Questions">
+          <section
+            id="panel-questions"
+            role="tabpanel"
+            aria-labelledby="tab-questions"
+            className="surface-card glass-strong"
+            style={{ padding: 24 }}
+          >
             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16, flexWrap: "wrap", marginBottom: 20 }}>
               <h2 className="question-text" style={{ margin: 0, fontSize: "1.25rem", lineHeight: "1.75rem" }}>
                 Questions

@@ -836,15 +836,6 @@ button.badge:disabled {
   opacity: 0.6;
   cursor: not-allowed;
 }
-.badge-pending {
-  background: color-mix(in srgb, var(--accent) 16%, transparent);
-  border-color: color-mix(in srgb, var(--accent) 35%, var(--border));
-  color: var(--accent);
-}
-[data-theme="light"] .badge-pending {
-  color: #7a4a00;
-}
-
 /* Numbered step lists — sequence from typography and order, not repeated cards */
 .step-list {
   list-style: none;
@@ -883,6 +874,19 @@ button.badge:disabled {
 }
 .step-body {
   margin: 6px 0 0;
+}
+
+/* Admin stat tabs: stack on narrow screens, three equal columns once they fit */
+.admin-stat-grid {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: 1fr;
+  margin-bottom: 32px;
+}
+@media (min-width: 640px) {
+  .admin-stat-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
 
 /* Utility */
