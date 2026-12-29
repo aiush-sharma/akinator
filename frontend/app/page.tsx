@@ -63,19 +63,7 @@ export default function HomePage() {
       <main className="content-wrap" style={{ paddingTop: 24, paddingBottom: 48, flex: 1 }}>
         <section style={{ textAlign: "center", paddingTop: 16, paddingBottom: 8 }}>
           <Mascot mood="idle" />
-          <p
-            className="caption-text"
-            style={{
-              margin: "20px 0 0",
-              color: "var(--accent)",
-              letterSpacing: "0.08em",
-              textTransform: "uppercase" as const,
-              fontWeight: 500,
-            }}
-          >
-            A character-guessing game
-          </p>
-          <h1 className="display-title" style={{ margin: "16px 0 0", textWrap: "balance" as const }}>
+          <h1 className="display-title" style={{ margin: "20px 0 0", textWrap: "balance" as const }}>
             Think of a character. I’ll read your mind.
           </h1>
           <p
