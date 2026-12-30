@@ -64,7 +64,7 @@ export function Navbar({ rightSlot }) {
     <header className="navbar">
       <div className={isAdmin ? "content-wrap-wide" : "content-wrap"}>
         <div className="navbar-inner">
-          <Link href={isAdmin ? "/admin" : "/"} className="navbar-brand" aria-label={brand + " home"}>
+          <Link to={isAdmin ? "/admin" : "/"} className="navbar-brand" aria-label={brand + " home"}>
             <span className="navbar-brand-mark" aria-hidden="true">
               <svg viewBox="0 0 24 24" width="22" height="22" fill="none">
                 <path d="M12 2l1.8 4.7L18.5 8l-3.9 3.6 1.1 5.4L12 14.2 8.3 17 9.4 11.6 5.5 8l4.7-1.3L12 2Z" fill="currentColor" />
@@ -75,7 +75,7 @@ export function Navbar({ rightSlot }) {
 
           <div className="navbar-actions">
             {!isAdmin && (
-              <Link href="/how-to-play" className="nav-link">
+              <Link to="/how-to-play" className="nav-link">
                 How to play
               </Link>
             )}
