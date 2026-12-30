@@ -1,8 +1,8 @@
 # MindSpark frontend
 
-Next.js 16 App Router frontend for **MindSpark**, a character-guessing game.
+React + Vite frontend for **MindSpark**, a character-guessing game.
 
-- **Stack**: Next.js 16.5.3 (App Router, Cache Components, Partial Prefetching), React 19, Tailwind CSS v4, TypeScript, ESLint.
+- **Stack**: React 19, React Router 7, Vite, Tailwind CSS v4, JavaScript (no TypeScript), ESLint.
 - **Design**: Midnight (dark default) and Daybreak (light) themes, Fredoka 600 headings/buttons and Inter 400/500 body, custom MindSpark SVG mascot, mobile-first 560px game layout and 1100px admin layout.
 - **Accessibility**: WCAG AA contrast in both themes, visible focus rings, 44px+ tap targets, keyboard shortcuts (keys `1`–`5` for answers), semantic landmarks, `aria-live` toasts, and `prefers-reduced-motion` support.
 
@@ -18,14 +18,14 @@ pnpm dev
 Open [http://localhost:3000](http://localhost:3000).
 
 ```bash
-pnpm exec tsc --noEmit
 pnpm lint
 pnpm build
+pnpm preview
 ```
 
 ## Connecting to the backend
 
-All frontend API calls go to same-origin `/api/*` by default. `next.config.ts` proxies those requests through `rewrites()` to `BACKEND_URL` (default `http://localhost:8000`, matching the backend README example), so CORS is not an issue on port 3000.
+All frontend API calls go to same-origin `/api/*` by default. `vite.config.js` proxies those requests to `BACKEND_URL` (default `http://localhost:8000`, matching the backend README example), so CORS is not an issue on port 3000.
 
 Copy `.env.example` to `.env.local` and adjust if the backend runs on a different port (backend `index.js` defaults to `PORT=5000`):
 
@@ -33,13 +33,13 @@ Copy `.env.example` to `.env.local` and adjust if the backend runs on a differen
 BACKEND_URL=http://localhost:8000
 ```
 
-Alternatively, set `NEXT_PUBLIC_API_URL` (e.g. `http://localhost:8000`) to call the backend directly from the browser. If you do, also set the backend's `CLIENT_URL=http://localhost:3000` because the backend uses fixed-origin CORS.
+Alternatively, set `VITE_API_URL` (e.g. `http://localhost:8000`) to call the backend directly from the browser. If you do, also set the backend's `CLIENT_URL=http://localhost:3000` because the backend uses fixed-origin CORS.
 
 API layer:
 
-- `lib/api/client.ts` — `apiFetch<T>` with JSON headers, optional bearer token, abort timeout, safe handling of empty `204` responses, and typed `ApiError` carrying HTTP status and the backend `{ error }` message.
-- `lib/api/admin.ts` — typed admin functions matching the implemented Express routes.
-- `lib/api/games.ts` — typed functions plus a defensive normalizer for the game routes specified in the architecture PDF.
+- `src/lib/api/client.js` — `apiFetch` with JSON headers, optional bearer token, abort timeout, safe handling of empty `204` responses, and `ApiError` carrying HTTP status and the backend `{ error }` message.
+- `src/lib/api/admin.js` — admin functions matching the implemented Express routes.
+- `src/lib/api/games.js` — functions plus a defensive normalizer for the game routes specified in the architecture PDF.
 
 ## Test with the mock server (no MongoDB/backend needed)
 
@@ -87,7 +87,7 @@ Implemented admin endpoints:
 
 ## Game API contract (backend routes not built yet)
 
-The player-facing `/api/games*` routes described in `UI/System Architecture Documentation.pdf` are **not implemented in `backend/` yet** (the backend README notes this). The frontend is wired to the following contract via `lib/api/games.ts`; the adapter also tolerates common field aliases (`id`/`_id`/`sessionId`, `question`/`nextQuestion`, `guess`/`character`) so small backend naming differences won't break the UI.
+The player-facing `/api/games*` routes described in `UI/System Architecture Documentation.pdf` are **not implemented in `backend/` yet** (the backend README notes this). The frontend is wired to the following contract via `src/lib/api/games.js`; the adapter also tolerates common field aliases (`id`/`_id`/`sessionId`, `question`/`nextQuestion`, `guess`/`character`) so small backend naming differences won't break the UI.
 
 Answer values: **Yes = 1**, **Probably = 0.75**, **Don’t know = 0.5**, **Probably not = 0.25**, **No = 0**. Guess when top probability passes `0.85` or after 20 questions.
 
@@ -150,6 +150,6 @@ Session progress is stored in `sessionStorage` (`mindspark-game-session-v1`) so 
 
 ## Themes and shortcuts
 
-Midnight is the default dark theme; Daybreak follows the system color scheme unless overridden by the navbar toggle. The choice is persisted in `localStorage` (`mindspark-theme`) and applied by an inline script before hydration to avoid a flash of the wrong theme.
+Midnight is the default dark theme; Daybreak follows the system color scheme unless overridden by the navbar toggle. The choice is persisted in `localStorage` (`mindspark-theme`) and applied by an inline script in `index.html` before React renders to avoid a flash of the wrong theme.
 
 On `/play`, press `1`–`5` to pick Yes, Probably, Don’t know, Probably not, or No (ignored while typing in a form field or with modifier keys held).
