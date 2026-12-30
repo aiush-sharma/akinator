@@ -1,59 +1,30 @@
-"use client";
-
 import {
   createContext,
   useCallback,
   useContext,
   useMemo,
   useSyncExternalStore,
-  type ReactNode,
 } from "react";
-import type { GameAnswer, GameGuess, GameQuestion } from "@/lib/api/types";
 
 const STORAGE_KEY = "mindspark-game-session-v1";
 
-export type StoredAnswer = GameAnswer & { text: string };
-
-export type GameSession = {
-  sessionId: string;
-  currentQuestion: GameQuestion | null;
-  currentGuess: GameGuess | null;
-  answers: StoredAnswer[];
-  rejectedCharacterIds: string[];
-  rejectionCount: number;
-  questionCount: number;
-  maxQuestions: number;
-  status: "idle" | "playing" | "guess" | "finished";
-  lastCharacterName?: string;
-  lastQuestionsCount?: number;
-};
-
-type GameContextValue = {
-  session: GameSession | null;
-  hydrated: boolean;
-  setSession: (session: GameSession | null) => void;
-  updateSession: (updater: (prev: GameSession) => GameSession) => void;
-  clearSession: () => void;
-  recordResult: (result: { characterName: string; questionsCount: number }) => void;
-};
-
-const GameContext = createContext<GameContextValue | null>(null);
+const GameContext = createContext(null);
 
 // External store backed by sessionStorage, read safely during hydration via useSyncExternalStore.
-const listeners = new Set<() => void>();
-let currentSnapshot: GameSession | null = null;
+const listeners = new Set();
+let currentSnapshot = null;
 let initialized = false;
 
 function emit() {
   listeners.forEach((listener) => listener());
 }
 
-function readStorage(): GameSession | null {
+function readStorage() {
   if (typeof window === "undefined") return null;
   try {
     const raw = window.sessionStorage.getItem(STORAGE_KEY);
     if (!raw) return null;
-    const parsed = JSON.parse(raw) as GameSession;
+    const parsed = JSON.parse(raw);
     if (!parsed || typeof parsed !== "object" || typeof parsed.sessionId !== "string") {
       return null;
     }
@@ -63,7 +34,7 @@ function readStorage(): GameSession | null {
   }
 }
 
-function getSnapshot(): GameSession | null {
+function getSnapshot() {
   if (!initialized) {
     currentSnapshot = readStorage();
     initialized = true;
@@ -71,13 +42,13 @@ function getSnapshot(): GameSession | null {
   return currentSnapshot;
 }
 
-function getServerSnapshot(): GameSession | null {
+function getServerSnapshot() {
   return null;
 }
 
-function subscribe(callback: () => void): () => void {
+function subscribe(callback) {
   listeners.add(callback);
-  const onStorage = (event: StorageEvent) => {
+  const onStorage = (event) => {
     if (event.key !== STORAGE_KEY) return;
     currentSnapshot = readStorage();
     emit();
@@ -89,7 +60,7 @@ function subscribe(callback: () => void): () => void {
   };
 }
 
-function writeSession(next: GameSession | null) {
+function writeSession(next) {
   initialized = true;
   currentSnapshot = next;
   try {
@@ -101,24 +72,19 @@ function writeSession(next: GameSession | null) {
   emit();
 }
 
-function subscribeHydrated(): () => void {
+function subscribeHydrated() {
   return () => {};
 }
 
-function getHydratedSnapshot(): boolean {
+function getHydratedSnapshot() {
   return true;
 }
 
-function getServerHydratedSnapshot(): boolean {
+function getServerHydratedSnapshot() {
   return false;
 }
 
-export function createEmptySession(input: {
-  sessionId: string;
-  question?: GameQuestion | null;
-  guess?: GameGuess | null;
-  questionCount?: number;
-}): GameSession {
+export function createEmptySession(input) {
   const hasGuess = Boolean(input.guess);
   const hasQuestion = Boolean(input.question);
   return {
@@ -134,7 +100,7 @@ export function createEmptySession(input: {
   };
 }
 
-export function GameProvider({ children }: { children: ReactNode }) {
+export function GameProvider({ children }) {
   const session = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
   const hydrated = useSyncExternalStore(
     subscribeHydrated,
@@ -142,11 +108,11 @@ export function GameProvider({ children }: { children: ReactNode }) {
     getServerHydratedSnapshot,
   );
 
-  const setSession = useCallback((next: GameSession | null) => {
+  const setSession = useCallback((next) => {
     writeSession(next);
   }, []);
 
-  const updateSession = useCallback((updater: (prev: GameSession) => GameSession) => {
+  const updateSession = useCallback((updater) => {
     const prev = getSnapshot();
     if (!prev) return;
     const next = updater(prev);
@@ -157,9 +123,9 @@ export function GameProvider({ children }: { children: ReactNode }) {
     writeSession(null);
   }, []);
 
-  const recordResult = useCallback((result: { characterName: string; questionsCount: number }) => {
+  const recordResult = useCallback((result) => {
     const prev = getSnapshot();
-    const next: GameSession = prev
+    const next = prev
       ? {
           ...prev,
           status: "finished",
@@ -190,7 +156,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
   return <GameContext.Provider value={value}>{children}</GameContext.Provider>;
 }
 
-export function useGame(): GameContextValue {
+export function useGame() {
   const ctx = useContext(GameContext);
   if (!ctx) {
     throw new Error("useGame must be used within a GameProvider");

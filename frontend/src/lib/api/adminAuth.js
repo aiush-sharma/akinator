@@ -1,6 +1,6 @@
 const TOKEN_KEY = "mindspark_admin_token";
 
-export function getAdminToken(): string | null {
+export function getAdminToken() {
   try {
     return window.localStorage.getItem(TOKEN_KEY);
   } catch {
@@ -8,7 +8,7 @@ export function getAdminToken(): string | null {
   }
 }
 
-export function setAdminToken(token: string): void {
+export function setAdminToken(token) {
   try {
     window.localStorage.setItem(TOKEN_KEY, token);
   } catch {
@@ -16,7 +16,7 @@ export function setAdminToken(token: string): void {
   }
 }
 
-export function clearAdminToken(): void {
+export function clearAdminToken() {
   try {
     window.localStorage.removeItem(TOKEN_KEY);
   } catch {

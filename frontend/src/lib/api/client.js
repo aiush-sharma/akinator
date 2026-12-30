@@ -1,58 +1,45 @@
 import { ApiError } from "./types";
 
 export { ApiError } from "./types";
-export type { ApiErrorShape } from "./types";
 
-const API_BASE = (process.env.NEXT_PUBLIC_API_URL || "").replace(/\/+$/, "");
+const API_BASE = (import.meta.env.VITE_API_URL || "").replace(/\/+$/, "");
 
-type ApiFetchOptions = {
-  method?: string;
-  body?: unknown;
-  token?: string | null;
-  headers?: HeadersInit;
-  timeoutMs?: number;
-  signal?: AbortSignal;
-};
-
-function buildUrl(path: string): string {
+function buildUrl(path) {
   if (/^https?:\/\//i.test(path)) return path;
   const normalized = path.startsWith("/") ? path : `/${path}`;
-  // When NEXT_PUBLIC_API_URL is unset, use same-origin /api/* so Next.js rewrites proxy to BACKEND_URL.
+  // When VITE_API_URL is unset, use same-origin /api/* so the Vite proxy forwards to BACKEND_URL.
   return `${API_BASE}${normalized}`;
 }
 
-async function parseResponseBody(response: Response): Promise<unknown> {
+async function parseResponseBody(response) {
   if (response.status === 204) return undefined;
   const text = await response.text();
   if (!text) return undefined;
   const contentType = response.headers.get("content-type") || "";
   if (contentType.includes("application/json")) {
     try {
-      return JSON.parse(text) as unknown;
+      return JSON.parse(text);
     } catch {
       return text;
     }
   }
   try {
-    return JSON.parse(text) as unknown;
+    return JSON.parse(text);
   } catch {
     return text;
   }
 }
 
-function extractErrorMessage(body: unknown, fallback: string): string {
+function extractErrorMessage(body, fallback) {
   if (body && typeof body === "object" && "error" in body) {
-    const value = (body as { error?: unknown }).error;
+    const value = body.error;
     if (typeof value === "string" && value.trim()) return value;
   }
   if (typeof body === "string" && body.trim()) return body;
   return fallback;
 }
 
-export async function apiFetch<T>(
-  path: string,
-  options: ApiFetchOptions = {},
-): Promise<T> {
+export async function apiFetch(path, options = {}) {
   const { method = "GET", body, token, headers, timeoutMs = 15000, signal } = options;
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), timeoutMs);
@@ -85,7 +72,7 @@ export async function apiFetch<T>(
       throw new ApiError(response.status, extractErrorMessage(data, fallback), data);
     }
 
-    return data as T;
+    return data;
   } catch (error) {
     if (error instanceof ApiError) throw error;
     if (error instanceof DOMException && error.name === "AbortError") {
@@ -98,7 +85,7 @@ export async function apiFetch<T>(
   }
 }
 
-export function getApiErrorMessage(error: unknown, fallback: string): string {
+export function getApiErrorMessage(error, fallback) {
   if (error instanceof ApiError) return error.message || fallback;
   if (error instanceof Error && error.message) return error.message;
   return fallback;

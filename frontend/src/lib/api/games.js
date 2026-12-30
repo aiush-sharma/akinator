@@ -1,12 +1,4 @@
 import { apiFetch } from "./client";
-import type {
-  GameAnswerResponse,
-  GameGuess,
-  GameQuestion,
-  GameResultPayload,
-  GameSessionState,
-  LearnPayload,
-} from "./types";
 
 /*
  * /api/games* endpoints are defined by the architecture spec but are not implemented
@@ -24,27 +16,25 @@ import type {
  *                                           -> { ok: true } / submission
  */
 
-type AnyRecord = Record<string, unknown>;
-
-function asRecord(value: unknown): AnyRecord | null {
-  return value && typeof value === "object" ? (value as AnyRecord) : null;
+function asRecord(value) {
+  return value && typeof value === "object" ? value : null;
 }
 
-function pickString(...values: unknown[]): string | undefined {
+function pickString(...values) {
   for (const value of values) {
     if (typeof value === "string" && value.trim()) return value;
   }
   return undefined;
 }
 
-function pickNumber(...values: unknown[]): number | undefined {
+function pickNumber(...values) {
   for (const value of values) {
     if (typeof value === "number" && Number.isFinite(value)) return value;
   }
   return undefined;
 }
 
-function normalizeQuestion(raw: unknown): GameQuestion | undefined {
+function normalizeQuestion(raw) {
   if (typeof raw === "string" && raw.trim()) {
     return { id: "", text: raw.trim() };
   }
@@ -56,7 +46,7 @@ function normalizeQuestion(raw: unknown): GameQuestion | undefined {
   return { id, text };
 }
 
-function normalizeGuess(raw: unknown): GameGuess | undefined {
+function normalizeGuess(raw) {
   if (typeof raw === "string" && raw.trim()) {
     return { name: raw.trim() };
   }
@@ -69,7 +59,7 @@ function normalizeGuess(raw: unknown): GameGuess | undefined {
   return { id, name, imageUrl };
 }
 
-function extractSessionId(data: AnyRecord | null): string | undefined {
+function extractSessionId(data) {
   if (!data) return undefined;
   const nestedSession = asRecord(data.session);
   const nestedGame = asRecord(data.game);
@@ -86,7 +76,7 @@ function extractSessionId(data: AnyRecord | null): string | undefined {
   );
 }
 
-function normalizeState(raw: unknown): GameSessionState {
+function normalizeState(raw) {
   const data = asRecord(raw) || {};
   const sessionId = extractSessionId(data) || "";
 
@@ -135,8 +125,8 @@ function normalizeState(raw: unknown): GameSessionState {
   };
 }
 
-export async function createGame(): Promise<GameSessionState> {
-  const data = await apiFetch<unknown>("/api/games", { method: "POST" });
+export async function createGame() {
+  const data = await apiFetch("/api/games", { method: "POST" });
   const normalized = normalizeState(data);
   if (!normalized.sessionId) {
     throw new Error("The game service did not return a session id.");
@@ -144,12 +134,8 @@ export async function createGame(): Promise<GameSessionState> {
   return normalized;
 }
 
-export async function submitAnswer(input: {
-  sessionId: string;
-  questionId: string;
-  value: number;
-}): Promise<GameAnswerResponse> {
-  const data = await apiFetch<unknown>(`/api/games/${input.sessionId}/answers`, {
+export async function submitAnswer(input) {
+  const data = await apiFetch(`/api/games/${input.sessionId}/answers`, {
     method: "POST",
     body: { questionId: input.questionId, value: input.value },
   });
@@ -162,8 +148,8 @@ export async function submitAnswer(input: {
   };
 }
 
-export async function undoAnswer(sessionId: string): Promise<GameAnswerResponse> {
-  const data = await apiFetch<unknown>(`/api/games/${sessionId}/answers/last`, {
+export async function undoAnswer(sessionId) {
+  const data = await apiFetch(`/api/games/${sessionId}/answers/last`, {
     method: "DELETE",
   });
   const normalized = normalizeState(data);
@@ -175,17 +161,14 @@ export async function undoAnswer(sessionId: string): Promise<GameAnswerResponse>
   };
 }
 
-export async function submitResult(
-  sessionId: string,
-  payload: GameResultPayload,
-): Promise<GameAnswerResponse> {
+export async function submitResult(sessionId, payload) {
   // Send both `correct` and `action` for backend compatibility; contract uses `correct`.
   const body = {
     correct: payload.correct,
     action: payload.correct ? "confirm" : "reject",
     ...(payload.characterId ? { characterId: payload.characterId } : {}),
   };
-  const data = await apiFetch<unknown>(`/api/games/${sessionId}/result`, {
+  const data = await apiFetch(`/api/games/${sessionId}/result`, {
     method: "POST",
     body,
   });
@@ -198,8 +181,8 @@ export async function submitResult(
   };
 }
 
-export async function submitLearn(sessionId: string, payload: LearnPayload): Promise<unknown> {
-  return apiFetch<unknown>(`/api/games/${sessionId}/learn`, {
+export async function submitLearn(sessionId, payload) {
+  return apiFetch(`/api/games/${sessionId}/learn`, {
     method: "POST",
     body: payload,
   });
