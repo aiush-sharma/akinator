@@ -1,5 +1,3 @@
-"use client";
-
 import {
   createContext,
   useCallback,
@@ -8,23 +6,11 @@ import {
   useMemo,
   useRef,
   useState,
-  type ReactNode,
 } from "react";
 
-export type ToastType = "success" | "error";
-export type ToastItem = {
-  id: string;
-  type: ToastType;
-  message: string;
-};
+const ToastContext = createContext(null);
 
-type ToastContextValue = {
-  showToast: (toast: { type: ToastType; message: string }) => void;
-};
-
-const ToastContext = createContext<ToastContextValue | null>(null);
-
-function ToastIcon({ type }: { type: ToastType }) {
+function ToastIcon({ type }) {
   if (type === "success") {
     return (
       <svg viewBox="0 0 24 24" width="20" height="20" fill="none" aria-hidden="true" style={{ color: "var(--success)", flexShrink: 0, marginTop: 2 }}>
@@ -42,11 +28,11 @@ function ToastIcon({ type }: { type: ToastType }) {
   );
 }
 
-export function ToastProvider({ children }: { children: ReactNode }) {
-  const [toasts, setToasts] = useState<ToastItem[]>([]);
-  const timers = useRef<Map<string, ReturnType<typeof setTimeout>>>(new Map());
+export function ToastProvider({ children }) {
+  const [toasts, setToasts] = useState([]);
+  const timers = useRef(new Map());
 
-  const removeToast = useCallback((id: string) => {
+  const removeToast = useCallback((id) => {
     setToasts((prev) => prev.filter((t) => t.id !== id));
     const timer = timers.current.get(id);
     if (timer) {
@@ -56,7 +42,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const showToast = useCallback(
-    ({ type, message }: { type: ToastType; message: string }) => {
+    ({ type, message }) => {
       const id = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
       setToasts((prev) => [...prev, { id, type, message }]);
       const timer = setTimeout(() => removeToast(id), 4500);
@@ -106,7 +92,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   );
 }
 
-export function useToast(): ToastContextValue {
+export function useToast() {
   const ctx = useContext(ToastContext);
   if (!ctx) {
     throw new Error("useToast must be used within a ToastProvider");

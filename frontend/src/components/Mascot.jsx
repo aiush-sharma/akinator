@@ -1,12 +1,4 @@
-export type MascotMood = "idle" | "thinking" | "happy" | "confused";
-
-type MascotProps = {
-  mood?: MascotMood;
-  className?: string;
-  size?: number;
-};
-
-function moodLabel(mood: MascotMood): string {
+function moodLabel(mood) {
   switch (mood) {
     case "thinking":
       return "MindSpark mascot thinking";
@@ -20,7 +12,7 @@ function moodLabel(mood: MascotMood): string {
   }
 }
 
-function Face({ mood }: { mood: MascotMood }) {
+function Face({ mood }) {
   const eyeY = mood === "happy" ? 88 : 90;
   const eyeRx = mood === "confused" ? 4.5 : 5;
   const eyeRy = mood === "confused" ? 5.5 : 5;
@@ -78,7 +70,7 @@ function Face({ mood }: { mood: MascotMood }) {
   );
 }
 
-export function Mascot({ mood = "idle", className = "", size }: MascotProps) {
+export function Mascot({ mood = "idle", className = "", size }) {
   const isThinking = mood === "thinking";
   return (
     <div

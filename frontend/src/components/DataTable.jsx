@@ -1,29 +1,11 @@
-import type { ReactNode } from "react";
-
-export type DataTableColumn<T> = {
-  key: string;
-  header: string;
-  render: (row: T) => ReactNode;
-  className?: string;
-};
-
-type DataTableProps<T> = {
-  columns: DataTableColumn<T>[];
-  rows: T[];
-  rowKey: (row: T) => string;
-  loading?: boolean;
-  emptyMessage?: string;
-  ariaLabel: string;
-};
-
-export function DataTable<T>({
+export function DataTable({
   columns,
   rows,
   rowKey,
   loading = false,
   emptyMessage = "No items to show.",
   ariaLabel,
-}: DataTableProps<T>) {
+}) {
   if (loading) {
     return (
       <div className="table-empty" role="status" aria-live="polite">

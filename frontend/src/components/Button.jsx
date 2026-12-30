@@ -1,19 +1,4 @@
-"use client";
-
-import type { ButtonHTMLAttributes, ReactNode } from "react";
-
-type ButtonVariant = "primary" | "secondary" | "outline" | "ghost" | "success" | "danger";
-type ButtonSize = "md" | "sm";
-
-export type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
-  variant?: ButtonVariant;
-  size?: ButtonSize;
-  loading?: boolean;
-  fullWidth?: boolean;
-  leftIcon?: ReactNode;
-};
-
-function variantClass(variant: ButtonVariant): string {
+function variantClass(variant) {
   switch (variant) {
     case "secondary":
       return "btn-secondary";
@@ -41,7 +26,7 @@ export function Button({
   children,
   type = "button",
   ...props
-}: ButtonProps) {
+}) {
   const isDisabled = disabled || loading;
   return (
     <button

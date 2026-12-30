@@ -1,10 +1,4 @@
-type ProgressBarProps = {
-  current: number;
-  max: number;
-  label?: string;
-};
-
-export function ProgressBar({ current, max, label }: ProgressBarProps) {
+export function ProgressBar({ current, max, label }) {
   const safeMax = Math.max(max, 1);
   const safeCurrent = Math.min(Math.max(current, 0), safeMax);
   const percent = Math.round((safeCurrent / safeMax) * 100);
