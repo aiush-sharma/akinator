@@ -1,7 +1,5 @@
-"use client";
-
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useNavigate } from "react-router-dom";
 import { Navbar } from "@/components/Navbar";
 import { Mascot } from "@/components/Mascot";
 import { Button } from "@/components/Button";
@@ -11,7 +9,7 @@ import { getApiErrorMessage } from "@/lib/api/client";
 import { createEmptySession, useGame } from "@/context/GameContext";
 
 export default function ResultPage() {
-  const router = useRouter();
+  const navigate = useNavigate();
   const { showToast } = useToast();
   const { session, setSession } = useGame();
   const [starting, setStarting] = useState(false);
@@ -30,7 +28,7 @@ export default function ResultPage() {
         questionCount: game.questionCount,
       });
       setSession(next);
-      router.push(game.guess ? "/guess" : "/play");
+      navigate(game.guess ? "/guess" : "/play");
     } catch (err) {
       const message = getApiErrorMessage(err, "Could not start a new game. Please try again.");
       showToast({ type: "error", message });
@@ -69,7 +67,7 @@ export default function ResultPage() {
           <h1 className="display-title" style={{ margin: "24px 0 0" }}>
             I got it!
           </h1>
-          <p className="body-text muted" style={{ margin: "16px 0 32", textWrap: "pretty" as const }}>
+          <p className="body-text muted" style={{ margin: "16px 0 32", textWrap: "pretty" }}>
             {questionsCount > 0
               ? `Guessed ${characterName} in ${questionsCount} questions.`
               : `Guessed ${characterName}!`}

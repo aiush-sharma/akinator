@@ -1,7 +1,5 @@
-"use client";
-
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useNavigate } from "react-router-dom";
 import { Navbar } from "@/components/Navbar";
 import { Mascot } from "@/components/Mascot";
 import { GuessCard } from "@/components/GuessCard";
@@ -12,11 +10,11 @@ import { submitResult } from "@/lib/api/games";
 import { getApiErrorMessage } from "@/lib/api/client";
 
 export default function GuessPage() {
-  const router = useRouter();
+  const navigate = useNavigate();
   const { showToast } = useToast();
   const { session, hydrated, updateSession, recordResult, clearSession } = useGame();
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState(null);
 
   const guess = session?.currentGuess ?? null;
   const guessName = guess?.name ?? "Your character";
@@ -24,9 +22,9 @@ export default function GuessPage() {
   useEffect(() => {
     if (!hydrated) return;
     if (!session?.sessionId) {
-      router.replace("/play");
+      navigate("/play", { replace: true });
     }
-  }, [hydrated, session?.sessionId, router]);
+  }, [hydrated, session?.sessionId, navigate]);
 
   async function handleConfirm() {
     if (!session?.sessionId || busy) return;
@@ -41,7 +39,7 @@ export default function GuessPage() {
         characterName: guessName,
         questionsCount: session.answers.length || session.questionCount,
       });
-      router.push("/result");
+      navigate("/result");
     } catch (err) {
       const message = getApiErrorMessage(err, "Could not confirm the result. Please try again.");
       setError(message);
@@ -74,7 +72,7 @@ export default function GuessPage() {
           currentGuess: null,
           status: "playing",
         }));
-        router.push("/learn");
+        navigate("/learn");
         return;
       }
 
@@ -92,7 +90,7 @@ export default function GuessPage() {
         currentGuess: null,
         status: "playing",
       }));
-      router.push("/play");
+      navigate("/play");
     } catch (err) {
       const message = getApiErrorMessage(err, "Could not record your answer. Please try again.");
       setError(message);
@@ -108,7 +106,7 @@ export default function GuessPage() {
       return;
     }
     clearSession();
-    router.replace("/play");
+    navigate("/play", { replace: true });
   }
 
   return (
@@ -139,7 +137,7 @@ export default function GuessPage() {
             <p className="body-text muted" style={{ margin: "0 0 20px" }}>
               Answer a few questions first and MindSpark will take a guess.
             </p>
-            <Button variant="primary" onClick={() => router.push("/play")}>
+            <Button variant="primary" onClick={() => navigate("/play")}>
               Back to game
             </Button>
           </section>

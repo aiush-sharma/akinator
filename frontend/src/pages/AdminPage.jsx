@@ -1,10 +1,8 @@
-"use client";
-
-import { useCallback, useEffect, useState, type FormEvent } from "react";
-import { useRouter } from "next/navigation";
+import { useCallback, useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { Navbar } from "@/components/Navbar";
 import { Button } from "@/components/Button";
-import { DataTable, type DataTableColumn } from "@/components/DataTable";
+import { DataTable } from "@/components/DataTable";
 import { useToast } from "@/components/Toast";
 import {
   createCharacter,
@@ -21,13 +19,10 @@ import {
 } from "@/lib/api/admin";
 import { clearAdminToken, getAdminToken } from "@/lib/api/adminAuth";
 import { ApiError, getApiErrorMessage } from "@/lib/api/client";
-import type { AdminStats, Character, Question, Submission } from "@/lib/api/types";
 
-type AdminView = "pending" | "characters" | "questions";
+const EMPTY_STATS = { characters: 0, questions: 0, pending: 0 };
 
-const EMPTY_STATS: AdminStats = { characters: 0, questions: 0, pending: 0 };
-
-function Thumbnail({ src, alt }: { src?: string; alt: string }) {
+function Thumbnail({ src, alt }) {
   const [failed, setFailed] = useState(false);
   const show = Boolean(src) && !failed;
   return (
@@ -45,7 +40,6 @@ function Thumbnail({ src, alt }: { src?: string; alt: string }) {
       }}
     >
       {show ? (
-        // eslint-disable-next-line @next/next/no-img-element -- external character image URLs come from backend data.
         <img
           src={src}
           alt={alt}
@@ -64,31 +58,31 @@ function Thumbnail({ src, alt }: { src?: string; alt: string }) {
   );
 }
 
-export default function AdminDashboardPage() {
-  const router = useRouter();
+export default function AdminPage() {
+  const navigate = useNavigate();
   const { showToast } = useToast();
-  const [view, setView] = useState<AdminView>("pending");
-  const [stats, setStats] = useState<AdminStats>(EMPTY_STATS);
-  const [submissions, setSubmissions] = useState<Submission[]>([]);
-  const [characters, setCharacters] = useState<Character[]>([]);
-  const [questions, setQuestions] = useState<Question[]>([]);
+  const [view, setView] = useState("pending");
+  const [stats, setStats] = useState(EMPTY_STATS);
+  const [submissions, setSubmissions] = useState([]);
+  const [characters, setCharacters] = useState([]);
+  const [questions, setQuestions] = useState([]);
   const [loadingSubmissions, setLoadingSubmissions] = useState(true);
   const [loadingCharacters, setLoadingCharacters] = useState(false);
   const [loadingQuestions, setLoadingQuestions] = useState(false);
-  const [savingIds, setSavingIds] = useState<Set<string>>(new Set());
+  const [savingIds, setSavingIds] = useState(new Set());
   const [characterPage, setCharacterPage] = useState(1);
   const [questionPage, setQuestionPage] = useState(1);
 
   // Character form
   const [charFormOpen, setCharFormOpen] = useState(false);
-  const [editingCharacterId, setEditingCharacterId] = useState<string | null>(null);
+  const [editingCharacterId, setEditingCharacterId] = useState(null);
   const [charName, setCharName] = useState("");
   const [charImageUrl, setCharImageUrl] = useState("");
   const [savingCharacter, setSavingCharacter] = useState(false);
 
   // Question form
   const [questionFormOpen, setQuestionFormOpen] = useState(false);
-  const [editingQuestionId, setEditingQuestionId] = useState<string | null>(null);
+  const [editingQuestionId, setEditingQuestionId] = useState(null);
   const [questionText, setQuestionText] = useState("");
   const [questionActive, setQuestionActive] = useState(true);
   const [savingQuestion, setSavingQuestion] = useState(false);
@@ -96,11 +90,11 @@ export default function AdminDashboardPage() {
   const handleAuthFailure = useCallback(() => {
     clearAdminToken();
     showToast({ type: "error", message: "Session expired — please sign in again." });
-    router.replace("/admin/login");
-  }, [router, showToast]);
+    navigate("/admin/login", { replace: true });
+  }, [navigate, showToast]);
 
   const runAdmin = useCallback(
-    async <T,>(fn: (token: string) => Promise<T>): Promise<T | null> => {
+    async (fn) => {
       const token = getAdminToken();
       if (!token) {
         handleAuthFailure();
@@ -134,19 +128,19 @@ export default function AdminDashboardPage() {
     setLoadingSubmissions(false);
   }, [runAdmin]);
 
-  const loadCharacters = useCallback(async (page: number) => {
+  const loadCharacters = useCallback(async (page) => {
     const data = await runAdmin((token) => listCharacters(token, page));
     if (data) setCharacters(data);
     setLoadingCharacters(false);
   }, [runAdmin]);
 
-  const loadQuestions = useCallback(async (page: number) => {
+  const loadQuestions = useCallback(async (page) => {
     const data = await runAdmin((token) => listQuestions(token, page));
     if (data) setQuestions(data);
     setLoadingQuestions(false);
   }, [runAdmin]);
 
-  const switchView = useCallback((next: AdminView) => {
+  const switchView = useCallback((next) => {
     setView(next);
     if (next === "characters") setLoadingCharacters(true);
     if (next === "questions") setLoadingQuestions(true);
@@ -154,14 +148,14 @@ export default function AdminDashboardPage() {
 
   useEffect(() => {
     if (!getAdminToken()) {
-      router.replace("/admin/login");
+      navigate("/admin/login", { replace: true });
       return;
     }
     queueMicrotask(() => {
       void loadStats();
       void loadSubmissions();
     });
-  }, [router, loadStats, loadSubmissions]);
+  }, [navigate, loadStats, loadSubmissions]);
 
   useEffect(() => {
     if (view !== "characters") return;
@@ -181,10 +175,10 @@ export default function AdminDashboardPage() {
 
   function handleSignOut() {
     clearAdminToken();
-    router.replace("/admin/login");
+    navigate("/admin/login", { replace: true });
   }
 
-  async function handleReview(submission: Submission, action: "approve" | "reject") {
+  async function handleReview(submission, action) {
     setSavingIds((prev) => new Set(prev).add(submission._id));
     const result = await runAdmin((token) => reviewSubmission(token, submission._id, action));
     setSavingIds((prev) => {
@@ -209,7 +203,7 @@ export default function AdminDashboardPage() {
     setCharImageUrl("");
   }
 
-  function openCharacterForm(item?: Character) {
+  function openCharacterForm(item) {
     if (item) {
       setEditingCharacterId(item._id);
       setCharName(item.name);
@@ -220,7 +214,7 @@ export default function AdminDashboardPage() {
     setCharFormOpen(true);
   }
 
-  async function handleCharacterSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleCharacterSubmit(event) {
     event.preventDefault();
     const trimmed = charName.trim();
     if (!trimmed) {
@@ -249,7 +243,7 @@ export default function AdminDashboardPage() {
     }
   }
 
-  async function handleDeleteCharacter(item: Character) {
+  async function handleDeleteCharacter(item) {
     if (!window.confirm(`Delete “${item.name}”? This cannot be undone.`)) return;
     setSavingIds((prev) => new Set(prev).add(item._id));
     const result = await runAdmin((token) => deleteCharacter(token, item._id));
@@ -272,7 +266,7 @@ export default function AdminDashboardPage() {
     setQuestionActive(true);
   }
 
-  function openQuestionForm(item?: Question) {
+  function openQuestionForm(item) {
     if (item) {
       setEditingQuestionId(item._id);
       setQuestionText(item.text);
@@ -283,7 +277,7 @@ export default function AdminDashboardPage() {
     setQuestionFormOpen(true);
   }
 
-  async function handleQuestionSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleQuestionSubmit(event) {
     event.preventDefault();
     const trimmed = questionText.trim();
     if (!trimmed) {
@@ -308,7 +302,7 @@ export default function AdminDashboardPage() {
     }
   }
 
-  async function handleToggleQuestion(item: Question) {
+  async function handleToggleQuestion(item) {
     setSavingIds((prev) => new Set(prev).add(item._id));
     const result = await runAdmin((token) =>
       updateQuestion(token, item._id, { active: !item.active }),
@@ -323,7 +317,7 @@ export default function AdminDashboardPage() {
     }
   }
 
-  async function handleDeleteQuestion(item: Question) {
+  async function handleDeleteQuestion(item) {
     if (!window.confirm(`Delete this question? This cannot be undone.`)) return;
     setSavingIds((prev) => new Set(prev).add(item._id));
     const result = await runAdmin((token) => deleteQuestion(token, item._id));
@@ -339,7 +333,7 @@ export default function AdminDashboardPage() {
     }
   }
 
-  const submissionColumns: DataTableColumn<Submission>[] = [
+  const submissionColumns = [
     {
       key: "name",
       header: "Character",
@@ -369,7 +363,7 @@ export default function AdminDashboardPage() {
     },
   ];
 
-  const characterColumns: DataTableColumn<Character>[] = [
+  const characterColumns = [
     {
       key: "image",
       header: "Image",
@@ -404,7 +398,7 @@ export default function AdminDashboardPage() {
     },
   ];
 
-  const questionColumns: DataTableColumn<Question>[] = [
+  const questionColumns = [
     {
       key: "text",
       header: "Question",

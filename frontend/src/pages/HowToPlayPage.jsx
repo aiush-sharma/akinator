@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Link } from "react-router-dom";
 import { Navbar } from "@/components/Navbar";
 import { Mascot } from "@/components/Mascot";
 
@@ -15,7 +15,7 @@ const STEPS = [
     title: "Reveal",
     body: "MindSpark makes a guess. If it’s right, confirm it. If not, you can keep playing once — and if it still can’t guess, teach it your character.",
   },
-] as const;
+];
 
 export default function HowToPlayPage() {
   return (
@@ -44,7 +44,7 @@ export default function HowToPlayPage() {
         </section>
 
         <div style={{ marginTop: 32, display: "flex", justifyContent: "center" }}>
-          <Link href="/" className="btn btn-primary">
+          <Link to="/" className="btn btn-primary">
             Start game
           </Link>
         </div>

@@ -1,7 +1,5 @@
-"use client";
-
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useNavigate } from "react-router-dom";
 import { Navbar } from "@/components/Navbar";
 import { Mascot } from "@/components/Mascot";
 import { Button } from "@/components/Button";
@@ -23,14 +21,14 @@ const STEPS = [
     title: "Reveal",
     description: "See the guess, or teach the game.",
   },
-] as const;
+];
 
 export default function HomePage() {
-  const router = useRouter();
+  const navigate = useNavigate();
   const { showToast } = useToast();
   const { setSession } = useGame();
   const [starting, setStarting] = useState(false);
-  const [startError, setStartError] = useState<string | null>(null);
+  const [startError, setStartError] = useState(null);
 
   async function handleStart() {
     setStarting(true);
@@ -44,7 +42,7 @@ export default function HomePage() {
         questionCount: game.questionCount,
       });
       setSession(session);
-      router.push(game.guess ? "/guess" : "/play");
+      navigate(game.guess ? "/guess" : "/play");
     } catch (error) {
       const message = getApiErrorMessage(error, "Could not start a new game. Please try again.");
       setStartError(message);
@@ -60,12 +58,12 @@ export default function HomePage() {
       <main className="content-wrap" style={{ paddingTop: 24, paddingBottom: 48, flex: 1 }}>
         <section style={{ textAlign: "center", paddingTop: 16, paddingBottom: 8 }}>
           <Mascot mood="idle" />
-          <h1 className="display-title" style={{ margin: "20px 0 0", textWrap: "balance" as const }}>
+          <h1 className="display-title" style={{ margin: "20px 0 0", textWrap: "balance" }}>
             Think of a character. I’ll read your mind.
           </h1>
           <p
             className="body-text muted"
-            style={{ margin: "16px auto 0", maxWidth: 420, textWrap: "pretty" as const }}
+            style={{ margin: "16px auto 0", maxWidth: 420, textWrap: "pretty" }}
           >
             Answer a few simple questions and watch MindSpark guess.
           </p>

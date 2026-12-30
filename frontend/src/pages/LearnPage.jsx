@@ -1,23 +1,21 @@
-"use client";
-
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useNavigate } from "react-router-dom";
 import { Navbar } from "@/components/Navbar";
 import { Mascot } from "@/components/Mascot";
-import { LearnForm, type LearnFormValues } from "@/components/LearnForm";
+import { LearnForm } from "@/components/LearnForm";
 import { useToast } from "@/components/Toast";
 import { useGame } from "@/context/GameContext";
 import { submitLearn } from "@/lib/api/games";
 import { getApiErrorMessage } from "@/lib/api/client";
 
 export default function LearnPage() {
-  const router = useRouter();
+  const navigate = useNavigate();
   const { showToast } = useToast();
   const { session } = useGame();
   const [submitting, setSubmitting] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState(null);
 
-  async function handleSubmit(values: LearnFormValues) {
+  async function handleSubmit(values) {
     setSubmitting(true);
     setError(null);
     try {
@@ -44,7 +42,7 @@ export default function LearnPage() {
       }
 
       showToast({ type: "success", message: "Submitted for review — thank you!" });
-      router.push("/");
+      navigate("/");
     } catch (err) {
       const message = getApiErrorMessage(err, "Could not submit your character. Please try again.");
       setError(message);
@@ -63,7 +61,7 @@ export default function LearnPage() {
         </div>
 
         <section className="surface-card" style={{ padding: 24 }}>
-          <h1 className="h1-title" style={{ margin: "0 0 8px", textWrap: "balance" as const }}>
+          <h1 className="h1-title" style={{ margin: "0 0 8px", textWrap: "balance" }}>
             You beat me! Teach me.
           </h1>
           <p className="body-text muted" style={{ margin: "0 0 24px" }}>
@@ -86,7 +84,7 @@ export default function LearnPage() {
 
           <LearnForm
             onSubmit={handleSubmit}
-            onSkip={() => router.push("/")}
+            onSkip={() => navigate("/")}
             submitting={submitting}
           />
         </section>

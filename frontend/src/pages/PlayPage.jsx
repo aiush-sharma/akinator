@@ -1,31 +1,24 @@
-"use client";
-
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useNavigate } from "react-router-dom";
 import { Navbar } from "@/components/Navbar";
 import { Mascot } from "@/components/Mascot";
 import { ProgressBar } from "@/components/ProgressBar";
 import { QuestionCard } from "@/components/QuestionCard";
-import { AnswerGroup, type AnswerValue } from "@/components/AnswerGroup";
+import { AnswerGroup } from "@/components/AnswerGroup";
 import { Button } from "@/components/Button";
 import { useToast } from "@/components/Toast";
-import { createEmptySession, useGame, type StoredAnswer } from "@/context/GameContext";
+import { createEmptySession, useGame } from "@/context/GameContext";
 import { createGame, submitAnswer, undoAnswer } from "@/lib/api/games";
 import { getApiErrorMessage } from "@/lib/api/client";
 
-type PendingAction =
-  | { type: "answer"; questionId: string; value: AnswerValue; text: string }
-  | { type: "undo" }
-  | { type: "start" };
-
 export default function PlayPage() {
-  const router = useRouter();
+  const navigate = useNavigate();
   const { showToast } = useToast();
   const { session, hydrated, setSession, updateSession, clearSession } = useGame();
   const [busy, setBusy] = useState(false);
   const [loadingSession, setLoadingSession] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [pendingAction, setPendingAction] = useState<PendingAction | null>(null);
+  const [error, setError] = useState(null);
+  const [pendingAction, setPendingAction] = useState(null);
   const startedRef = useRef(false);
 
   const startFreshGame = useCallback(async () => {
@@ -42,7 +35,7 @@ export default function PlayPage() {
       });
       setSession(next);
       if (game.guess) {
-        router.replace("/guess");
+        navigate("/guess", { replace: true });
       }
     } catch (err) {
       const message = getApiErrorMessage(err, "Could not start the game. Please try again.");
@@ -51,7 +44,7 @@ export default function PlayPage() {
     } finally {
       setLoadingSession(false);
     }
-  }, [clearSession, router, setSession]);
+  }, [clearSession, navigate, setSession]);
 
   useEffect(() => {
     if (!hydrated) return;
@@ -64,14 +57,14 @@ export default function PlayPage() {
   useEffect(() => {
     if (!hydrated) return;
     if (session?.status === "guess" && session.currentGuess) {
-      router.replace("/guess");
+      navigate("/guess", { replace: true });
     }
-  }, [hydrated, session, router]);
+  }, [hydrated, session, navigate]);
 
-  async function handleAnswer(value: AnswerValue) {
+  async function handleAnswer(value) {
     if (!session?.sessionId || !session.currentQuestion || busy) return;
     const question = session.currentQuestion;
-    const action: PendingAction = { type: "answer", questionId: question.id, value, text: question.text };
+    const action = { type: "answer", questionId: question.id, value, text: question.text };
     setPendingAction(action);
     setBusy(true);
     setError(null);
@@ -83,7 +76,7 @@ export default function PlayPage() {
         value,
       });
 
-      const answerRecord: StoredAnswer = {
+      const answerRecord = {
         questionId: question.id,
         value,
         text: question.text,
@@ -96,10 +89,10 @@ export default function PlayPage() {
           currentGuess: response.guess,
           answers: [...session.answers, answerRecord],
           questionCount: response.questionCount ?? session.questionCount + 1,
-          status: "guess" as const,
+          status: "guess",
         };
         setSession(next);
-        router.push("/guess");
+        navigate("/guess");
         return;
       }
 

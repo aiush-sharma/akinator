@@ -1,7 +1,5 @@
-"use client";
-
-import { useEffect, useState, type FormEvent } from "react";
-import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { Navbar } from "@/components/Navbar";
 import { Button } from "@/components/Button";
 import { useToast } from "@/components/Toast";
@@ -10,20 +8,20 @@ import { getAdminToken, setAdminToken } from "@/lib/api/adminAuth";
 import { getApiErrorMessage } from "@/lib/api/client";
 
 export default function AdminLoginPage() {
-  const router = useRouter();
+  const navigate = useNavigate();
   const { showToast } = useToast();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState(null);
 
   useEffect(() => {
     if (getAdminToken()) {
-      router.replace("/admin");
+      navigate("/admin", { replace: true });
     }
-  }, [router]);
+  }, [navigate]);
 
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event) {
     event.preventDefault();
     setLoading(true);
     setError(null);
@@ -31,7 +29,7 @@ export default function AdminLoginPage() {
       const { token } = await adminLogin({ email: email.trim(), password });
       setAdminToken(token);
       showToast({ type: "success", message: "Signed in to MindSpark Admin." });
-      router.replace("/admin");
+      navigate("/admin", { replace: true });
     } catch (err) {
       const message = getApiErrorMessage(err, "Could not sign in. Please try again.");
       setError(message);
