@@ -1,23 +1,18 @@
-"use client";
-
-import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { Link, useLocation } from "react-router-dom";
 import { useSyncExternalStore } from "react";
 
 const THEME_KEY = "mindspark-theme";
 
-type Theme = "dark" | "light";
-
-function getThemeSnapshot(): Theme {
+function getThemeSnapshot() {
   if (typeof document === "undefined") return "dark";
   return document.documentElement.dataset.theme === "light" ? "light" : "dark";
 }
 
-function getServerThemeSnapshot(): Theme {
+function getServerThemeSnapshot() {
   return "dark";
 }
 
-function subscribeTheme(callback: () => void) {
+function subscribeTheme(callback) {
   if (typeof window === "undefined") return () => {};
   const observer = new MutationObserver(callback);
   observer.observe(document.documentElement, {
@@ -31,7 +26,7 @@ function subscribeTheme(callback: () => void) {
   };
 }
 
-function applyTheme(theme: Theme) {
+function applyTheme(theme) {
   document.documentElement.dataset.theme = theme;
   document.documentElement.style.colorScheme = theme;
   try {
@@ -58,16 +53,12 @@ function MoonIcon() {
   );
 }
 
-export function Navbar({
-  rightSlot,
-}: {
-  rightSlot?: React.ReactNode;
-}) {
-  const pathname = usePathname();
+export function Navbar({ rightSlot }) {
+  const { pathname } = useLocation();
   const theme = useSyncExternalStore(subscribeTheme, getThemeSnapshot, getServerThemeSnapshot);
   const isAdmin = pathname === "/admin" || pathname?.startsWith("/admin/");
   const brand = isAdmin ? "MindSpark Admin" : "MindSpark";
-  const nextTheme: Theme = theme === "dark" ? "light" : "dark";
+  const nextTheme = theme === "dark" ? "light" : "dark";
 
   return (
     <header className="navbar">

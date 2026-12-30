@@ -1,35 +1,15 @@
-"use client";
-
-import { useState, type FormEvent } from "react";
+import { useState } from "react";
 import { Button } from "./Button";
 
-export type LearnFormValues = {
-  name: string;
-  question: string;
-  answer: number;
-};
-
-type LearnFormProps = {
-  onSubmit: (values: LearnFormValues) => Promise<void> | void;
-  onSkip: () => void;
-  submitting?: boolean;
-};
-
-type FieldErrors = {
-  name?: string;
-  question?: string;
-  answer?: string;
-};
-
-export function LearnForm({ onSubmit, onSkip, submitting = false }: LearnFormProps) {
+export function LearnForm({ onSubmit, onSkip, submitting = false }) {
   const [name, setName] = useState("");
   const [question, setQuestion] = useState("");
-  const [answer, setAnswer] = useState<"yes" | "no" | "">("");
-  const [errors, setErrors] = useState<FieldErrors>({});
+  const [answer, setAnswer] = useState("");
+  const [errors, setErrors] = useState({});
 
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event) {
     event.preventDefault();
-    const nextErrors: FieldErrors = {};
+    const nextErrors = {};
     const trimmedName = name.trim();
     const trimmedQuestion = question.trim();
 

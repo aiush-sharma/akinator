@@ -1,15 +1,5 @@
-"use client";
-
 import { useState } from "react";
 import { Button } from "./Button";
-
-type GuessCardProps = {
-  name: string;
-  image?: string;
-  onConfirm: () => void;
-  onReject: () => void;
-  loading?: boolean;
-};
 
 export function GuessCard({
   name,
@@ -17,13 +7,13 @@ export function GuessCard({
   onConfirm,
   onReject,
   loading = false,
-}: GuessCardProps) {
+}) {
   const [imageFailed, setImageFailed] = useState(false);
   const showImage = Boolean(image) && !imageFailed;
 
   return (
     <section className="surface-card glass-strong" style={{ padding: 24 }}>
-      <h1 className="h1-title" style={{ margin: "0 0 24px", textWrap: "balance" as const }}>
+      <h1 className="h1-title" style={{ margin: "0 0 24px", textWrap: "balance" }}>
         I think it is…
       </h1>
 
@@ -43,7 +33,6 @@ export function GuessCard({
         }}
       >
         {showImage ? (
-          // eslint-disable-next-line @next/next/no-img-element -- external character image URLs are user-provided/backend-defined.
           <img
             src={image}
             alt={name}
@@ -69,7 +58,7 @@ export function GuessCard({
 
       <p
         className="question-text"
-        style={{ margin: "0 0 24px", textAlign: "center", textWrap: "balance" as const }}
+        style={{ margin: "0 0 24px", textAlign: "center", textWrap: "balance" }}
         aria-label={`Character name: ${name}`}
       >
         {name}
