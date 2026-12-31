@@ -21,6 +21,12 @@ import { clearAdminToken, getAdminToken } from "@/lib/api/adminAuth";
 import { ApiError, getApiErrorMessage } from "@/lib/api/client";
 
 const EMPTY_STATS = { characters: 0, questions: 0, pending: 0 };
+const ADMIN_PAGE_SIZE = 20;
+
+function normalizeAnswers(answers) {
+  if (answers instanceof Map) return Object.fromEntries(answers);
+  return answers && typeof answers === "object" ? answers : {};
+}
 
 function Thumbnail({ src, alt }) {
   const [failed, setFailed] = useState(false);
@@ -78,6 +84,10 @@ export default function AdminPage() {
   const [editingCharacterId, setEditingCharacterId] = useState(null);
   const [charName, setCharName] = useState("");
   const [charImageUrl, setCharImageUrl] = useState("");
+  const [charAnswers, setCharAnswers] = useState({});
+  const [characterQuestions, setCharacterQuestions] = useState([]);
+  const [loadingCharacterQuestions, setLoadingCharacterQuestions] = useState(false);
+  const [characterQuestionsError, setCharacterQuestionsError] = useState(false);
   const [savingCharacter, setSavingCharacter] = useState(false);
 
   // Question form
@@ -138,6 +148,35 @@ export default function AdminPage() {
     const data = await runAdmin((token) => listQuestions(token, page));
     if (data) setQuestions(data);
     setLoadingQuestions(false);
+  }, [runAdmin]);
+
+  const loadCharacterQuestions = useCallback(async (character) => {
+    setLoadingCharacterQuestions(true);
+    setCharacterQuestionsError(false);
+    const data = await runAdmin(async (token) => {
+      const allQuestions = [];
+      for (let page = 1; ; page += 1) {
+        const pageQuestions = await listQuestions(token, page);
+        allQuestions.push(...pageQuestions);
+        if (pageQuestions.length < ADMIN_PAGE_SIZE) return allQuestions;
+      }
+    });
+
+    if (data) {
+      setCharacterQuestions(data);
+      const savedAnswers = normalizeAnswers(character?.answers);
+      setCharAnswers(
+        Object.fromEntries(
+          data.map((question) => [
+            question._id,
+            savedAnswers[question._id] ?? 0.5,
+          ]),
+        ),
+      );
+    } else {
+      setCharacterQuestionsError(true);
+    }
+    setLoadingCharacterQuestions(false);
   }, [runAdmin]);
 
   const switchView = useCallback((next) => {
@@ -201,9 +240,13 @@ export default function AdminPage() {
     setEditingCharacterId(null);
     setCharName("");
     setCharImageUrl("");
+    setCharAnswers({});
   }
 
   function openCharacterForm(item) {
+    setCharAnswers({});
+    setCharacterQuestions([]);
+    setCharacterQuestionsError(false);
     if (item) {
       setEditingCharacterId(item._id);
       setCharName(item.name);
@@ -212,6 +255,7 @@ export default function AdminPage() {
       resetCharacterForm();
     }
     setCharFormOpen(true);
+    void loadCharacterQuestions(item);
   }
 
   async function handleCharacterSubmit(event) {
@@ -225,6 +269,7 @@ export default function AdminPage() {
     const payload = {
       name: trimmed,
       imageUrl: charImageUrl.trim() || undefined,
+      answers: charAnswers,
     };
     const result = await runAdmin((token) =>
       editingCharacterId
@@ -565,8 +610,65 @@ export default function AdminPage() {
                     disabled={savingCharacter}
                   />
                 </div>
+                <fieldset
+                  disabled={savingCharacter || loadingCharacterQuestions}
+                  style={{ display: "grid", gap: 12, margin: 0, padding: 0, border: 0 }}
+                >
+                  <legend className="field-label">Answers to questions</legend>
+                  <p className="caption-text muted" style={{ margin: "-4px 0 0" }}>
+                    Set what is true for this character. Unsure is used until you choose an answer.
+                  </p>
+                  {loadingCharacterQuestions ? (
+                    <p className="caption-text muted" role="status">Loading questions…</p>
+                  ) : characterQuestionsError ? (
+                    <p className="caption-text" role="alert">
+                      Questions could not be loaded. Close this form and try again before saving.
+                    </p>
+                  ) : characterQuestions.length === 0 ? (
+                    <p className="caption-text muted">Add questions before setting character answers.</p>
+                  ) : (
+                    <div style={{ display: "grid", gap: 12, maxHeight: 360, overflowY: "auto", paddingRight: 6 }}>
+                      {characterQuestions.map((question) => (
+                        <div
+                          key={question._id}
+                          style={{
+                            display: "grid",
+                            gridTemplateColumns: "minmax(0, 1fr) minmax(130px, 180px)",
+                            alignItems: "center",
+                            gap: 12,
+                          }}
+                        >
+                          <label className="body-text" htmlFor={`character-answer-${question._id}`}>
+                            {question.text}{question.active ? "" : " (inactive)"}
+                          </label>
+                          <select
+                            id={`character-answer-${question._id}`}
+                            className="input-field"
+                            value={charAnswers[question._id] ?? 0.5}
+                            onChange={(event) =>
+                              setCharAnswers((current) => ({
+                                ...current,
+                                [question._id]: Number(event.target.value),
+                              }))
+                            }
+                          >
+                            <option value={0.5}>Unsure</option>
+                            <option value={1}>Yes</option>
+                            <option value={0}>No</option>
+                          </select>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </fieldset>
                 <div>
-                  <Button type="submit" variant="primary" size="sm" loading={savingCharacter}>
+                  <Button
+                    type="submit"
+                    variant="primary"
+                    size="sm"
+                    loading={savingCharacter}
+                    disabled={loadingCharacterQuestions || characterQuestionsError}
+                  >
                     {editingCharacterId ? "Save changes" : "Create character"}
                   </Button>
                 </div>

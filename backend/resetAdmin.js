@@ -1,6 +1,6 @@
 import "dotenv/config";
 import mongoose from "mongoose";
-import bcrypt from "bcryptjs";
+import bcrypt from "bcrypt";
 import Admin from "./schema/Admin.js";
 
 import dns from "node:dns";

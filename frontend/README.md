@@ -25,9 +25,9 @@ pnpm preview
 
 ## Connecting to the backend
 
-All frontend API calls go to same-origin `/api/*` by default. `vite.config.js` proxies those requests to `BACKEND_URL` (default `http://localhost:8000`, matching the backend README example), so CORS is not an issue on port 3000.
+All frontend API calls go to same-origin `/api/*` by default. `vite.config.js` proxies those requests to `BACKEND_URL` (default `http://localhost:8000`, matching the backend default), so CORS is not an issue on port 3000.
 
-Copy `.env.example` to `.env.local` and adjust if the backend runs on a different port (backend `index.js` defaults to `PORT=5000`):
+Start the backend with MongoDB configured as described in the repository README. Copy `.env.example` to `.env.local` and adjust if the backend runs on a different port:
 
 ```bash
 BACKEND_URL=http://localhost:8000
@@ -85,11 +85,11 @@ Implemented admin endpoints:
 | `GET/POST` | `/api/admin/questions` | List 20 per `?page=N` / create `{ text, active? }` |
 | `PATCH/DELETE` | `/api/admin/questions/:id` | Update / delete (204 empty body) |
 
-## Game API contract (backend routes not built yet)
+## Game API
 
-The player-facing `/api/games*` routes described in `UI/System Architecture Documentation.pdf` are **not implemented in `backend/` yet** (the backend README notes this). The frontend is wired to the following contract via `src/lib/api/games.js`; the adapter also tolerates common field aliases (`id`/`_id`/`sessionId`, `question`/`nextQuestion`, `guess`/`character`) so small backend naming differences won't break the UI.
+The backend implements the player-facing `/api/games*` routes below. Game sessions and their answer history are persisted in MongoDB. The frontend adapter also tolerates common response aliases (`id`/`_id`/`sessionId`, `question`/`nextQuestion`, `guess`/`character`).
 
-Answer values: **Yes = 1**, **Probably = 0.75**, **Don’t know = 0.5**, **Probably not = 0.25**, **No = 0**. Guess when top probability passes `0.85` or after 20 questions.
+Answer values: **Yes = 1**, **Probably = 0.75**, **Don’t know = 0.5**, **Probably not = 0.25**, **No = 0**. The backend can guess after four answers when its top match is at least `0.85`, after 20 answers, when all active questions have been asked, or after a rejected guess.
 
 `POST /api/games` — create a session and return the first question:
 

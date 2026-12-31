@@ -1,6 +1,6 @@
 import "dotenv/config";
 import mongoose from "mongoose";
-import bcrypt from "bcryptjs";
+import bcrypt from "bcrypt";
 import Admin from "./schema/Admin.js";
 
 const { MONGO_URI, ADMIN_EMAIL, ADMIN_PASSWORD } = process.env;

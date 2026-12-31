@@ -1,8 +1,6 @@
 # Akinator Backend
 
-Admin API for a character-guessing game, built with Node.js, Express 5 and MongoDB (Mongoose). Uses ES modules.
-
-> The player-facing game routes and guess engine are not built yet.
+API for a character-guessing game, built with Node.js, Express 5 and MongoDB (Mongoose). Uses ES modules.
 
 ## Requirements
 
@@ -22,7 +20,7 @@ Create `backend/.env`:
 PORT=8000
 MONGO_URI=mongodb+srv://USER:PASSWORD@CLUSTER.mongodb.net/mindspark
 JWT_SECRET=long-random-string
-CLIENT_URL=http://localhost:5173
+CLIENT_URL=http://localhost:3000
 ADMIN_EMAIL=you@example.com
 ADMIN_PASSWORD=at-least-12-characters
 ```
@@ -33,8 +31,11 @@ Create the first admin, then start the server:
 
 ```bash
 node createAdmin.js
+npm run seed
 node index.js        # or: npx nodemon index.js
 ```
+
+`npm run seed` adds 18 starter game questions and 51 sample character profiles when missing. It reads all database questions and fills missing profile answers with the starter value or a neutral `0.5`, without replacing saved answers. New active questions added from the admin dashboard are immediately available in games; rerun the seed command to persist neutral answers for existing starter profiles. It is safe to run again.
 
 ## Folder structure
 
@@ -74,6 +75,20 @@ All routes except `/login` need the header `Authorization: Bearer <token>`. Toke
 
 Sending `answers` in a PATCH replaces all of that character's answers.
 
+The admin character form loads all existing questions and lets you set each answer to Yes, No, or Unsure. Unsure is the default for new characters; editing a character keeps its saved answers until changed. API-supplied answers override the defaults.
+
+Player game routes use the base URL `http://localhost:8000/api/games`:
+
+| Method | Route | Description |
+| ------ | ----- | ----------- |
+| POST | `/` | Start a session and return the first active question |
+| POST | `/:id/answers` | Save the current answer and return a question or character guess |
+| DELETE | `/:id/answers/last` | Undo the last answer |
+| POST | `/:id/result` | Confirm or reject the current guess |
+| POST | `/:id/learn` | Create a pending character submission from the session's answer history |
+
+The guess engine ranks characters by how closely their saved answers match the session. It guesses after four answers when its top match is at least 0.85, after 20 answers, when there are no further active questions, or after the player rejects a guess.
+
 ## Data models
 
 | Model      | Fields                                  |
@@ -82,6 +97,7 @@ Sending `answers` in a PATCH replaces all of that character's answers.
 | Character  | name, imageUrl, answers, timesPlayed    |
 | Question   | text, active                            |
 | Submission | name, question, answer, history, status |
+| GameSession | history, asked questions, rejected characters, current question/guess, status |
 
 ## Status codes
 

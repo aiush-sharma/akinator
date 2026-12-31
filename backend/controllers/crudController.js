@@ -3,7 +3,7 @@ const pick = (body = {}, keys) =>
     keys.filter((k) => body[k] !== undefined).map((k) => [k, body[k]]),
   );
 
-export default function crudController(Model, fields) {
+export default function crudController(Model, fields, prepareCreate = (input) => input) {
   return {
     async list(req, res) {
       const page = Math.max(parseInt(req.query.page, 10) || 1, 1);
@@ -15,7 +15,8 @@ export default function crudController(Model, fields) {
       );
     },
     async create(req, res) {
-      res.status(201).json(await Model.create(pick(req.body, fields)));
+      const input = pick(req.body, fields);
+      res.status(201).json(await Model.create(await prepareCreate(input, req)));
     },
     async update(req, res) {
       const doc = await Model.findByIdAndUpdate(

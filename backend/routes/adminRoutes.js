@@ -21,7 +21,20 @@ router.get('/submissions', listSubmissions);
 router.patch('/submissions/:id', reviewSubmission);
 
 const resources = {
-  characters: crudController(Character, ['name', 'imageUrl', 'answers']),
+  characters: crudController(
+    Character,
+    ['name', 'imageUrl', 'answers'],
+    async (input) => {
+      const questions = await Question.find({}, '_id');
+      const defaultAnswers = Object.fromEntries(
+        questions.map((question) => [question.id, 0.5]),
+      );
+      return {
+        ...input,
+        answers: { ...defaultAnswers, ...input.answers },
+      };
+    },
+  ),
   questions: crudController(Question, ['text', 'active']),
 };
 for (const [name, c] of Object.entries(resources)) {

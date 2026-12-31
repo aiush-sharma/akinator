@@ -1,11 +1,7 @@
 import { apiFetch } from "./client";
 
 /*
- * /api/games* endpoints are defined by the architecture spec but are not implemented
- * in backend/ yet (backend README confirms this). This adapter keeps the frontend wired
- * to the documented contract and tolerates small naming differences.
- *
- * Assumed contract (documented in frontend/README.md):
+ * Game endpoints are served by backend/routes/gameRoutes.js and use this contract:
  * POST   /api/games                         -> { sessionId|id, question|nextQuestion, questionCount? }
  * POST   /api/games/:id/answers             body { questionId, value } (1|0.75|0.5|0.25|0)
  *                                           -> { question|nextQuestion } OR { guess|character, done:true }

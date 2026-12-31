@@ -1,4 +1,4 @@
-import bcrypt from "bcryptjs";
+import bcrypt from "bcrypt";
 import Admin from "../schema/Admin.js";
 import { signAdminToken } from "../lib/token.js";
 export async function login(req, res) {

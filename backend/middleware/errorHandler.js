@@ -5,7 +5,7 @@ export default function errorHandler(err, req, res, next) {
     return res.status(400).json({ error: err.message });
   }
   if (err.status && err.status < 500)
-    return res.status(err.status).json({ error: "Bad request" });
+    return res.status(err.status).json({ error: err.message });
   console.error(err);
   res.status(500).json({ error: "Server error" });
 }
