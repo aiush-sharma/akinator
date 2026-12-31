@@ -5,8 +5,9 @@ import Question from "../schema/Question.js";
 import Submission from "../schema/Submission.js";
 
 const MAX_QUESTIONS = 20;
-const MIN_QUESTIONS_BEFORE_GUESS = 4;
+const MIN_QUESTIONS_BEFORE_GUESS = 15;
 const GUESS_CONFIDENCE = 0.85;
+const MIN_GUESS_MARGIN = 0.05;
 
 function fail(status, message) {
   const error = new Error(message);
@@ -61,11 +62,39 @@ function rankCharacters(characters, history) {
     );
 }
 
-async function findNextQuestion(session) {
-  return Question.findOne({
+function questionInformationGain(question, characters) {
+  const counts = [0, 0, 0];
+  for (const character of characters) {
+    const answer = characterAnswer(character, question._id);
+    if (answer >= 0.75) counts[0] += 1;
+    else if (answer <= 0.25) counts[1] += 1;
+    else counts[2] += 1;
+  }
+
+  if (characters.length === 0) return 0;
+  return counts.reduce((entropy, count) => {
+    if (count === 0) return entropy;
+    const probability = count / characters.length;
+    return entropy - probability * Math.log2(probability);
+  }, 0);
+}
+
+async function findNextQuestion(askedQuestionIds, characters) {
+  const questions = await Question.find({
     active: true,
-    _id: { $nin: session.askedQuestionIds },
+    _id: { $nin: askedQuestionIds },
   }).sort({ createdAt: 1, _id: 1 });
+
+  let bestQuestion = null;
+  let bestInformationGain = -1;
+  for (const question of questions) {
+    const informationGain = questionInformationGain(question, characters);
+    if (informationGain > bestInformationGain) {
+      bestQuestion = question;
+      bestInformationGain = informationGain;
+    }
+  }
+  return bestQuestion;
 }
 
 async function guessState(session, character) {
@@ -81,6 +110,7 @@ async function guessState(session, character) {
       id: character.id,
       name: character.name,
       ...(character.imageUrl ? { imageUrl: character.imageUrl } : {}),
+      ...(character.imageSource ? { imageSource: character.imageSource } : {}),
     },
     questionCount: session.history.length,
     done: true,
@@ -89,12 +119,20 @@ async function guessState(session, character) {
 }
 
 export async function createGame(req, res) {
-  const [question, hasCharacters] = await Promise.all([
-    Question.findOne({ active: true }).sort({ createdAt: 1, _id: 1 }),
-    Character.exists({}),
+  const [activeQuestionCount, characters] = await Promise.all([
+    Question.countDocuments({ active: true }),
+    Character.find({}),
   ]);
+  if (activeQuestionCount < MIN_QUESTIONS_BEFORE_GUESS) {
+    fail(
+      409,
+      `At least ${MIN_QUESTIONS_BEFORE_GUESS} active questions are required to start a game.`,
+    );
+  }
+  if (characters.length === 0) fail(409, "No characters are available to guess.");
+
+  const question = await findNextQuestion([], characters);
   if (!question) fail(409, "No active questions are available.");
-  if (!hasCharacters) fail(409, "No characters are available to guess.");
 
   const session = await GameSession.create({
     askedQuestionIds: [question._id],
@@ -127,18 +165,28 @@ export async function submitAnswer(req, res) {
   if (!question) fail(404, "The current question is no longer available.");
 
   session.history.push({ questionId, value });
-  const nextQuestion = await findNextQuestion(session);
   const rankedCharacters = rankCharacters(
     await Character.find({ _id: { $nin: session.rejectedCharacterIds } }),
     session.history,
   );
   const leading = rankedCharacters[0];
+  const likelyCharacters = rankedCharacters
+    .slice(0, 20)
+    .map(({ character }) => character);
+  const nextQuestion = await findNextQuestion(
+    session.askedQuestionIds,
+    likelyCharacters,
+  );
+  const runnerUp = rankedCharacters[1];
+  const confidentGuess =
+    leading?.score >= GUESS_CONFIDENCE &&
+    (!runnerUp || leading.score - runnerUp.score >= MIN_GUESS_MARGIN);
   const shouldGuess =
-    session.rejectedCharacterIds.length > 0 ||
-    (session.history.length >= MIN_QUESTIONS_BEFORE_GUESS &&
-      leading?.score >= GUESS_CONFIDENCE) ||
-    session.history.length >= MAX_QUESTIONS ||
-    !nextQuestion;
+    session.history.length >= MIN_QUESTIONS_BEFORE_GUESS &&
+    (session.rejectedCharacterIds.length > 0 ||
+      confidentGuess ||
+      session.history.length >= MAX_QUESTIONS ||
+      !nextQuestion);
 
   if (shouldGuess) {
     const response = await guessState(session, leading?.character);
@@ -146,6 +194,9 @@ export async function submitAnswer(req, res) {
   }
 
   if (!leading) fail(409, "No characters are available to guess.");
+  if (!nextQuestion) {
+    fail(409, "Not enough active questions remain to reach the minimum before guessing.");
+  }
   const response = questionState(session, nextQuestion);
   await session.save();
   res.json(response);
@@ -210,11 +261,14 @@ export async function submitResult(req, res) {
 
   session.rejectedCharacterIds.push(session.currentGuessId);
   session.currentGuessId = undefined;
-  const nextQuestion = await findNextQuestion(session);
-  const hasAlternative = await Character.exists({
+  const alternatives = await Character.find({
     _id: { $nin: session.rejectedCharacterIds },
   });
-  if (!nextQuestion || !hasAlternative || session.rejectedCharacterIds.length >= 2) {
+  const nextQuestion = await findNextQuestion(
+    session.askedQuestionIds,
+    alternatives,
+  );
+  if (!nextQuestion || alternatives.length === 0 || session.rejectedCharacterIds.length >= 2) {
     session.status = "finished";
     await session.save();
     return res.json({

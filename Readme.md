@@ -35,7 +35,7 @@ npm run seed
 node index.js        # or: npx nodemon index.js
 ```
 
-`npm run seed` adds 18 starter game questions and 51 sample character profiles when missing. It reads all database questions and fills missing profile answers with the starter value or a neutral `0.5`, without replacing saved answers. New active questions added from the admin dashboard are immediately available in games; rerun the seed command to persist neutral answers for existing starter profiles. It is safe to run again.
+`npm run seed` adds 19 starter game questions and 51 sample character profiles when missing. It retrieves exact-page thumbnails from Wikipedia, searches Wikipedia if the exact page has no thumbnail, and uses an initials avatar only if no usable Wikipedia image is found. Wikipedia article source links are saved and displayed. Seeding requires an internet connection. It reads all database questions and fills missing profile answers with the starter value or a neutral `0.5`, without replacing saved answers or custom images. New active questions added from the admin dashboard are immediately available in games; rerun the seed command to persist neutral answers for existing starter profiles. It is safe to run again.
 
 ## Folder structure
 
@@ -63,7 +63,7 @@ All routes except `/login` need the header `Authorization: Bearer <token>`. Toke
 | GET    | `/submissions`       |                                         | Pending submissions (up to 100)        |
 | PATCH  | `/submissions/:id`   | `{ "action": "approve" }` or `"reject"` | Review a submission                    |
 | GET    | `/characters?page=1` |                                         | List characters, 20 per page           |
-| POST   | `/characters`        | `{ name, imageUrl?, answers? }`         | Add a character                        |
+| POST   | `/characters`        | `{ name, imageUrl?, imageSource?, answers? }` | Add a character                  |
 | PATCH  | `/characters/:id`    | any of the above                        | Update                                 |
 | DELETE | `/characters/:id`    |                                         | Delete                                 |
 | GET    | `/questions?page=1`  |                                         | List questions, 20 per page            |
@@ -87,7 +87,7 @@ Player game routes use the base URL `http://localhost:8000/api/games`:
 | POST | `/:id/result` | Confirm or reject the current guess |
 | POST | `/:id/learn` | Create a pending character submission from the session's answer history |
 
-The guess engine ranks characters by how closely their saved answers match the session. It guesses after four answers when its top match is at least 0.85, after 20 answers, when there are no further active questions, or after the player rejects a guess.
+The guess engine ranks characters by how closely their saved answers match the session and picks questions that best separate the leading candidates. It asks at least 15 questions before its first guess and requires a top score of at least 0.85 with a 0.05 lead over the runner-up; otherwise it continues up to 20 questions. Starting a game requires at least 15 active questions. If the player rejects two guesses, the game offers the teach form.
 
 ## Data models
 

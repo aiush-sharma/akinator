@@ -80,7 +80,7 @@ Implemented admin endpoints:
 | `GET` | `/api/admin/stats` | `{ characters, questions, pending }` |
 | `GET` | `/api/admin/submissions` | Array of pending submissions |
 | `PATCH` | `/api/admin/submissions/:id` | `{ action: "approve" \| "reject" }` |
-| `GET/POST` | `/api/admin/characters` | List 20 per `?page=N` / create `{ name, imageUrl?, answers? }` |
+| `GET/POST` | `/api/admin/characters` | List 20 per `?page=N` / create `{ name, imageUrl?, imageSource?, answers? }` |
 | `PATCH/DELETE` | `/api/admin/characters/:id` | Update / delete (204 empty body) |
 | `GET/POST` | `/api/admin/questions` | List 20 per `?page=N` / create `{ text, active? }` |
 | `PATCH/DELETE` | `/api/admin/questions/:id` | Update / delete (204 empty body) |
@@ -89,7 +89,7 @@ Implemented admin endpoints:
 
 The backend implements the player-facing `/api/games*` routes below. Game sessions and their answer history are persisted in MongoDB. The frontend adapter also tolerates common response aliases (`id`/`_id`/`sessionId`, `question`/`nextQuestion`, `guess`/`character`).
 
-Answer values: **Yes = 1**, **Probably = 0.75**, **Don’t know = 0.5**, **Probably not = 0.25**, **No = 0**. The backend can guess after four answers when its top match is at least `0.85`, after 20 answers, when all active questions have been asked, or after a rejected guess.
+Answer values: **Yes = 1**, **Probably = 0.75**, **Don’t know = 0.5**, **Probably not = 0.25**, **No = 0**. The backend asks at least 15 questions before its first guess, requires a top score of at least `0.85` with a `0.05` lead over the runner-up, and continues up to 20 questions if the match is uncertain. It selects questions to best separate leading candidates. At least 15 active questions are required to start a game; rejecting two guesses opens the teach form.
 
 `POST /api/games` — create a session and return the first question:
 

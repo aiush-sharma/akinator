@@ -44,7 +44,10 @@ export default function HomePage() {
       setSession(session);
       navigate(game.guess ? "/guess" : "/play");
     } catch (error) {
-      const message = getApiErrorMessage(error, "Could not start a new game. Please try again.");
+      const message = getApiErrorMessage(
+        error,
+        "Could not start a new game. Please try again.",
+      );
       setStartError(message);
       showToast({ type: "error", message });
     } finally {
@@ -55,20 +58,30 @@ export default function HomePage() {
   return (
     <div className="page-shell">
       <Navbar />
-      <main className="content-wrap" style={{ paddingTop: 24, paddingBottom: 48, flex: 1 }}>
-        <section style={{ textAlign: "center", paddingTop: 16, paddingBottom: 8 }}>
+      <main
+        className="content-wrap"
+        style={{ paddingTop: 24, paddingBottom: 48, flex: 1 }}
+      >
+        <section
+          style={{ textAlign: "center", paddingTop: 16, paddingBottom: 8 }}
+        >
           <Mascot mood="idle" />
-          <h1 className="display-title" style={{ margin: "20px 0 0", textWrap: "balance" }}>
+          <h1
+            className="display-title"
+            style={{ margin: "20px 0 0", textWrap: "balance" }}
+          >
             Think of a character. I’ll read your mind.
           </h1>
           <p
             className="body-text muted"
             style={{ margin: "16px auto 0", maxWidth: 420, textWrap: "pretty" }}
           >
-            Answer a few simple questions and watch MindSpark guess.
+            Answer a few simple questions and watch  guess.
           </p>
 
-          <div style={{ marginTop: 32, display: "flex", justifyContent: "center" }}>
+          <div
+            style={{ marginTop: 32, display: "flex", justifyContent: "center" }}
+          >
             <Button variant="primary" onClick={handleStart} loading={starting}>
               Start game
             </Button>
@@ -78,10 +91,23 @@ export default function HomePage() {
             <div
               className="error-banner"
               role="alert"
-              style={{ marginTop: 20, textAlign: "left", display: "flex", gap: 12, alignItems: "flex-start", justifyContent: "space-between", flexWrap: "wrap" }}
+              style={{
+                marginTop: 20,
+                textAlign: "left",
+                display: "flex",
+                gap: 12,
+                alignItems: "flex-start",
+                justifyContent: "space-between",
+                flexWrap: "wrap",
+              }}
             >
               <p style={{ margin: 0, flex: 1, minWidth: 180 }}>{startError}</p>
-              <Button variant="outline" size="sm" onClick={handleStart} disabled={starting}>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={handleStart}
+                disabled={starting}
+              >
                 Retry
               </Button>
             </div>
@@ -94,7 +120,9 @@ export default function HomePage() {
               {STEPS.map((step) => (
                 <li key={step.title}>
                   <h2 className="step-title">{step.title}</h2>
-                  <p className="body-text muted step-body">{step.description}</p>
+                  <p className="body-text muted step-body">
+                    {step.description}
+                  </p>
                 </li>
               ))}
             </ol>

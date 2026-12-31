@@ -84,6 +84,7 @@ export default function AdminPage() {
   const [editingCharacterId, setEditingCharacterId] = useState(null);
   const [charName, setCharName] = useState("");
   const [charImageUrl, setCharImageUrl] = useState("");
+  const [charImageSource, setCharImageSource] = useState("");
   const [charAnswers, setCharAnswers] = useState({});
   const [characterQuestions, setCharacterQuestions] = useState([]);
   const [loadingCharacterQuestions, setLoadingCharacterQuestions] = useState(false);
@@ -240,6 +241,7 @@ export default function AdminPage() {
     setEditingCharacterId(null);
     setCharName("");
     setCharImageUrl("");
+    setCharImageSource("");
     setCharAnswers({});
   }
 
@@ -251,6 +253,7 @@ export default function AdminPage() {
       setEditingCharacterId(item._id);
       setCharName(item.name);
       setCharImageUrl(item.imageUrl ?? "");
+      setCharImageSource(item.imageSource ?? "");
     } else {
       resetCharacterForm();
     }
@@ -269,6 +272,7 @@ export default function AdminPage() {
     const payload = {
       name: trimmed,
       imageUrl: charImageUrl.trim() || undefined,
+      imageSource: charImageSource.trim() || null,
       answers: charAnswers,
     };
     const result = await runAdmin((token) =>
@@ -417,7 +421,16 @@ export default function AdminPage() {
     {
       key: "name",
       header: "Character",
-      render: (row) => <span style={{ fontWeight: 500 }}>{row.name}</span>,
+      render: (row) => (
+        <div style={{ display: "grid", gap: 4 }}>
+          <span style={{ fontWeight: 500 }}>{row.name}</span>
+          {row.imageSource && (
+            <a href={row.imageSource} target="_blank" rel="noopener noreferrer" className="caption-text">
+              Image source
+            </a>
+          )}
+        </div>
+      ),
     },
     {
       key: "timesPlayed",
@@ -607,6 +620,19 @@ export default function AdminPage() {
                     value={charImageUrl}
                     onChange={(e) => setCharImageUrl(e.target.value)}
                     placeholder="https://example.com/character.jpg"
+                    disabled={savingCharacter}
+                  />
+                </div>
+                <div>
+                  <label className="field-label" htmlFor="character-form-image-source">Image source URL (optional)</label>
+                  <input
+                    id="character-form-image-source"
+                    name="imageSource"
+                    type="url"
+                    className="input-field"
+                    value={charImageSource}
+                    onChange={(e) => setCharImageSource(e.target.value)}
+                    placeholder="https://en.wikipedia.org/wiki/..."
                     disabled={savingCharacter}
                   />
                 </div>

@@ -125,6 +125,7 @@ export default function GuessPage() {
           <GuessCard
             name={guess.name}
             image={guess.imageUrl}
+            imageSource={guess.imageSource}
             onConfirm={() => void handleConfirm()}
             onReject={() => void handleReject()}
             loading={busy}

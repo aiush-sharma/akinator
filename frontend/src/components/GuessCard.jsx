@@ -4,6 +4,7 @@ import { Button } from "./Button";
 export function GuessCard({
   name,
   image,
+  imageSource,
   onConfirm,
   onReject,
   loading = false,
@@ -55,6 +56,14 @@ export function GuessCard({
           </div>
         )}
       </div>
+
+      {imageSource && (
+        <p className="caption-text muted" style={{ margin: "-12px 0 16px", textAlign: "center" }}>
+          <a href={imageSource} target="_blank" rel="noopener noreferrer">
+            Image source
+          </a>
+        </p>
+      )}
 
       <p
         className="question-text"

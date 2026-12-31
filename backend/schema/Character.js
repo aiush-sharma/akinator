@@ -6,6 +6,7 @@ const Character = model(
     {
       name: { type: String, required: true, unique: true, trim: true },
       imageUrl: String,
+      imageSource: String,
       answers: { type: Map, of: { type: Number, min: 0, max: 1 }, default: {} },
       timesPlayed: { type: Number, default: 0 },
     },

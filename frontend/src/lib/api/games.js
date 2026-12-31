@@ -51,8 +51,9 @@ function normalizeGuess(raw) {
   const name = pickString(obj.name, obj.characterName, obj.guess);
   if (!name) return undefined;
   const imageUrl = pickString(obj.imageUrl, obj.image, obj.img, obj.photoUrl);
+  const imageSource = pickString(obj.imageSource, obj.sourceUrl);
   const id = pickString(obj.id, obj._id, obj.characterId);
-  return { id, name, imageUrl };
+  return { id, name, imageUrl, imageSource };
 }
 
 function extractSessionId(data) {

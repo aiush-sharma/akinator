@@ -23,7 +23,7 @@ router.patch('/submissions/:id', reviewSubmission);
 const resources = {
   characters: crudController(
     Character,
-    ['name', 'imageUrl', 'answers'],
+    ['name', 'imageUrl', 'imageSource', 'answers'],
     async (input) => {
       const questions = await Question.find({}, '_id');
       const defaultAnswers = Object.fromEntries(
